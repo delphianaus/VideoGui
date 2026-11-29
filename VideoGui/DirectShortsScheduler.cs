@@ -296,8 +296,9 @@ namespace VideoGui
                             video.Snippet.Title = Title_str;
                             var updateRequest = youtubeService.Videos.Update(video, $"Id,snippet,status");
                             var updateResponse = updateRequest.Execute();// Async(cts.Token);
-                            DoReportScheduled(ScheduleAt, videoId, Title_str);
                             ScheduleNumber++;
+                            DoReportScheduled(ScheduleAt, videoId, Title_str);
+                            
                             Task.Delay(200);
                             return FinishType.Scheduled;
                         }

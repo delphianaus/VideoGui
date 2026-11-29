@@ -1646,7 +1646,7 @@ namespace VideoGui
                             
                             if (dt.Value.TimeOfDay == TimeSpan.Zero)
                             {
-                                DateTime rr = dt.Value.Date.AddDays(-1);
+                                DateTime rr = dt.Value.Date.AddDays(1);
                                 var newdate = rr.AtTime(st.Value);
                                 manualScheduler.ReleaseDate.Value = newdate.Date;
                                 r = newdate;

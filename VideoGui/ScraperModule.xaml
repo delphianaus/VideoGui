@@ -79,8 +79,8 @@
                 <MSU:MultiListbox.ColumnDefinitions>
                     <MSU:MultiListboxColumnDefinition HeaderText="VideoId" Width="95"
                        DataField="VideoId" ComponentType="TextBlock"/>
-                    <MSU:MultiListboxColumnDefinition HeaderText="Title" Width="550" 
-                      DataField="Title" ComponentType="TextBlock"/>
+                    <MSU:MultiListboxColumnDefinition HeaderText="Title" 
+                      DataField="Title" ComponentType="TextBlock" Width="550"/>
                     <MSU:MultiListboxColumnDefinition HeaderText="Length" Width="50" 
                       DataField="Duration" ComponentType="TextBlock"/>
                     <MSU:MultiListboxColumnDefinition HeaderText="FileName" Width="350" 

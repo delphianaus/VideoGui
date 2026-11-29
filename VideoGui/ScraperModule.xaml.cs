@@ -175,6 +175,8 @@ namespace VideoGui
          typeof(GridLength), typeof(ScraperModule),
          new FrameworkPropertyMetadata(GridLength.Auto));
 
+  
+
         public GridLength StatusWidthBinding
         {
             get => (GridLength)GetValue(StatusWidthBindingProperty);
@@ -1943,6 +1945,7 @@ namespace VideoGui
                       SetWidthBinding("StatusWidthBinding"),
                 };
                 scrapeDataList = [];
+
                 return new(scrapeDataList, columns, fontSize: 15);
             }
             catch (Exception ex)
@@ -1985,9 +1988,10 @@ namespace VideoGui
                       SetHeaderMargin(new Thickness(5,0,0,0)).
                       SetDataField(nameof(ScraperData.VideoId)).
                       Hidden(),
-                    TextBlock().SetHeaderText("Status").SetHeaderFontSize(10.0).SetName("Filename").
+                    TextBlock().SetHeaderText("Status").
+                      SetHeaderFontSize(10.0).SetName("Filename").
                       SetDataField(nameof(ScraperData.Filename)).
-                      SetWidth(700),
+                      SetWidthBinding("StatusWidthBinding")
                 };
                 scrapeDataList = [];
                 return new(scrapeDataList, columns, fontSize: 18, itemHeight: 18, borderbrush: System.Windows.Media.Colors.CadetBlue);
@@ -4521,7 +4525,7 @@ namespace VideoGui
                     bool fnd = false;
                     LastSchedule= dateTime;
                     int r = directshortsScheduler.ScheduleNumber;
-                    string t = $"{title.Replace("\n", "").Replace("\r", "").Trim()}  {r + 1} {dateTime}";
+                    string t = $"{title.Replace("\n", "").Replace("\r", "").Trim()}  {r} {dateTime}";
                     foreach (ScraperData sd in scrapeDataList.Where(sd => sd.VideoId == id))
                     {
                         sd.Filename = t;

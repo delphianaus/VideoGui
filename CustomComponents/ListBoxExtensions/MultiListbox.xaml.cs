@@ -160,8 +160,7 @@ namespace CustomComponents.ListBoxExtensions
                 Debug.WriteLine($"Error in UpdateFontSize: {ex}");
             }
         }
-        public Func<
-            er> BuildColumnCollection
+        public Func<ListBoxBuilder> BuildColumnCollection
         {
             get => (Func<ListBoxBuilder>)GetValue(BuildColumnCollectionProperty);
             set => SetValue(BuildColumnCollectionProperty, value);
@@ -2953,7 +2952,7 @@ namespace CustomComponents.ListBoxExtensions
 
 
 
-        private void ApplyColumnDefinitions()
+        public void ApplyColumnDefinitions()
         {
             try
             {

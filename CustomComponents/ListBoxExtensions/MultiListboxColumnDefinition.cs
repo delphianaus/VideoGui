@@ -416,10 +416,24 @@ namespace CustomComponents.ListBoxExtensions
         public static readonly DependencyProperty WidthBindingProperty =
             DependencyProperty.Register(nameof(WidthBinding), typeof(string),
                 typeof(MultiListboxColumnDefinition),
-                new PropertyMetadata(string.Empty));
+                new PropertyMetadata(string.Empty, OnWidthBindingChanged));
 
-
-
+        private static void OnWidthBindingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MultiListboxColumnDefinition colDef)
+            {
+                if (e.NewValue is string svalue && svalue != colDef.WidthBinding) 
+                {
+                    colDef.WidthBinding = svalue; 
+                }
+                //var parent = VisualTreeHelper.GetParent(colDef) as MultiListbox;
+                //if (parent is MultiListbox mlb)
+                {
+                    // change binding
+                    //mlb.ApplyColumnDefinitions(); ();
+                }
+            }
+        }
 
         public string BoundTo
         {
