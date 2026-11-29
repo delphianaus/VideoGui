@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -12,6 +13,7 @@ namespace VideoGui.Models
 {
     public class DraftShorts : INotifyPropertyChanged
     {
+        public bool HasExt = false;
         private int _id { get; set; } = -1;
         private string _VideoId { get; set; } = "";
         private string _FileName { get; set; } = "";
@@ -31,6 +33,11 @@ namespace VideoGui.Models
                 Id = (reader["ID"] is int id) ? id : -1;
                 VideoId = (reader["VIDEOID"] is string vid) ? vid : "";
                 FileName = (reader["FILENAME"] is string fname) ? fname : "";
+                if (FileName.Contains("."))
+                {
+                    FileName = Path.GetFileNameWithoutExtension(FileName);
+                    HasExt = true;
+                }
             }
             catch (Exception ex)
             {

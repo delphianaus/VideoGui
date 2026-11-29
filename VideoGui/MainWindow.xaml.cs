@@ -5860,7 +5860,16 @@ namespace VideoGui
                     DraftShortsList.Add(new DraftShorts(r));
                 });
 
-
+                string assql = "Update DRAFTSHORTS SET FILENAME = @FN WHERE ID = @ID";
+                for(int ii = 0; ii < DraftShortsList.Count()-1; ii++)
+                {
+                    if (DraftShortsList[ii].HasExt)
+                    {
+                        connectionString.ExecuteScalar(assql,
+                            [("@FN", DraftShortsList[ii].FileName),
+                             ("@ID",DraftShortsList[ii].Id)]);
+                    }
+                }
 
                 //EVENTSDEFINITIONS
                 // connectionString.ExecuteNonQuery("DELETE FROM UPLOADSRECORD WHERE UPLOAD_DATE <> CAST(GETDATE() AS DATE);");
@@ -7100,12 +7109,13 @@ namespace VideoGui
                 ErrorDirectory = key.GetValueStr("ErrorDirectory");
                 ErrorDirectory.CreatePathIfNotExists();
                 totaltasks = key.GetValueInt("maxthreads", 10);
+                double MaxWeights = key.GetValueDouble("MaxWeight", 40), MaxWeight = 0 ;
                 total1440ptasks = key.GetValueInt("max1440pthreads", 1);
                 total4kTasks = key.GetValueInt("max4Kthreads", 3);// 1 for laptop. 2 for desktop
                 key?.Close();
                 LineNum = 2;
                 DateTime LastSeen = DateTime.Now;
-                double MaxWeight = 0;
+               
 
                 List<JobListDetails> NewProcessingList = new();
                 List<JobListDetails> NewProcessingListTemp = new();
@@ -7180,6 +7190,9 @@ namespace VideoGui
 
                             while (true)
                             {
+                                RegistryKey key2 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
+                                MaxWeights = key2.GetValueDouble("MaxWeight", 40);
+                                key2.Close();
                                 // 8 720p threads. thread weight = 0.3
                                 // 6 1080p threads. thread weight = 0.5
                                 // 5 1440p threads. thread weight = 0.7
@@ -7190,7 +7203,7 @@ namespace VideoGui
                                 MaxWeight = (ThreadsInUse720p * 0.56) +
                                  (ThreadsInUse1080p * 0.67) +
                                   (ThreadsInUse1440p * 0.78) + (ThreadsInUse4k * 1.3);
-                                if (MaxWeight <= 40)
+                                if (MaxWeight <= MaxWeights)
                                 {
                                     break;
                                 }

@@ -1966,7 +1966,8 @@ namespace VideoGui
                       SetHeaderMargin(new Thickness(5,0,0,0)).
                       SetDataField(nameof(ScraperData.VideoId)).SetWidth(170) ,
                     TextBlock().SetHeaderText("Filename").SetHeaderFontSize(10.0).SetName("Filename").
-                      SetDataField(nameof(ScraperData.Filename)).SetHeaderFontSize(14.0). SetWidth(700),
+                      SetDataField(nameof(ScraperData.Filename)).SetHeaderFontSize(14.0).
+                      SetWidthBinding("StatusWidthBinding"),
                 };
                 scrapeDataList = [];
                 return new(scrapeDataList, columns, fontSize: 18, itemHeight: 18, borderbrush: System.Windows.Media.Colors.CadetBlue);

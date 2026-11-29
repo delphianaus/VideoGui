@@ -38,7 +38,7 @@ namespace CustomComponents.ListBoxExtensions
             return new MultiListboxColumnDefinition().AsToggleButtonEx();
         }
 
-        
+
         public static MultiListboxColumnDefinition ComboBox()
         {
             return new MultiListboxColumnDefinition().AsComboBox();
@@ -53,7 +53,7 @@ namespace CustomComponents.ListBoxExtensions
         {
             return new MultiListboxColumnDefinition().AsTextBox();
         }
-        
+
         public static MultiListboxColumnDefinition Button()
         {
             return new MultiListboxColumnDefinition().AsButton();
@@ -375,8 +375,18 @@ namespace CustomComponents.ListBoxExtensions
         public static readonly DependencyProperty TextualFontSizeBindingProperty =
             DependencyProperty.Register(nameof(TextualFontSizeBindingProperty), typeof(string),
                 typeof(MultiListboxColumnDefinition),
-                new PropertyMetadata(string.Empty));
+                new PropertyMetadata(string.Empty, OnTextualFontSizeBindingChange));
 
+        private static void OnTextualFontSizeBindingChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MultiListboxColumnDefinition coldef)
+            {
+                if (e.NewValue is string nv && nv != coldef.TextualFontSizeBinding)
+                {
+                    coldef.TextualFontSizeBinding = nv;
+                }
+            }
+        }
 
         public string ContentHorizontalAlignmentBinding
         {
@@ -386,7 +396,18 @@ namespace CustomComponents.ListBoxExtensions
         public static readonly DependencyProperty ContentHorizontalAlignmentBindingProperty =
             DependencyProperty.Register(nameof(ContentHorizontalAlignmentBindingProperty), typeof(string),
                 typeof(MultiListboxColumnDefinition),
-                new PropertyMetadata(string.Empty));
+                new PropertyMetadata(string.Empty, OnContentHorizontalAlignmentBindingChange));
+
+        private static void OnContentHorizontalAlignmentBindingChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MultiListboxColumnDefinition coldef)
+            {
+                if (e.NewValue is string nv && nv != coldef.ContentHorizontalAlignmentBinding)
+                {
+                    coldef.ContentHorizontalAlignmentBinding = nv;
+                }
+            }
+        }
 
         public string ContentVerticalAlignmentBinding
         {
@@ -396,8 +417,18 @@ namespace CustomComponents.ListBoxExtensions
         public static readonly DependencyProperty ContentVerticalAlignmentBindingProperty =
             DependencyProperty.Register(nameof(ContentVerticalAlignmentBinding), typeof(string),
                 typeof(MultiListboxColumnDefinition),
-                new PropertyMetadata(string.Empty));
+                new PropertyMetadata(string.Empty, OnContentVerticalAlignmentBindingChange));
 
+        private static void OnContentVerticalAlignmentBindingChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MultiListboxColumnDefinition coldef)
+            {
+                if (e.NewValue is string nv && nv != coldef.ContentVerticalAlignmentBinding)
+                {
+                    coldef.ContentVerticalAlignmentBinding = nv;
+                }
+            }
+        }
 
         public string MinHeightBinding
         {
@@ -407,7 +438,19 @@ namespace CustomComponents.ListBoxExtensions
         public static readonly DependencyProperty MinHeightBindingProperty =
             DependencyProperty.Register(nameof(MinHeightBinding), typeof(string),
                 typeof(MultiListboxColumnDefinition),
-                new PropertyMetadata(string.Empty));
+                new PropertyMetadata(string.Empty, OnMinHeightBindingChange));
+
+        private static void OnMinHeightBindingChange(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is MultiListboxColumnDefinition coldef)
+            {
+                if (e.NewValue is string nv && nv != coldef.MinHeightBinding)
+                {
+                    coldef.MinHeightBinding = nv;
+                }
+            }
+        }
+
         public string WidthBinding
         {
             get => (string)GetValue(WidthBindingProperty);
@@ -422,15 +465,9 @@ namespace CustomComponents.ListBoxExtensions
         {
             if (d is MultiListboxColumnDefinition colDef)
             {
-                if (e.NewValue is string svalue && svalue != colDef.WidthBinding) 
+                if (e.NewValue is string svalue && svalue != colDef.WidthBinding)
                 {
-                    colDef.WidthBinding = svalue; 
-                }
-                //var parent = VisualTreeHelper.GetParent(colDef) as MultiListbox;
-                //if (parent is MultiListbox mlb)
-                {
-                    // change binding
-                    //mlb.ApplyColumnDefinitions(); ();
+                    colDef.WidthBinding = svalue;
                 }
             }
         }
