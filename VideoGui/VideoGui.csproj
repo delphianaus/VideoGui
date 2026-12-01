@@ -70,6 +70,7 @@
     <None Remove="Icons\GPU Encode.png" />
     <None Remove="Icons\CPU Encode.png" />
     <None Remove="Icons\Historic.png" />
+    <None Remove="Icons\LBanner.png" />
     <None Remove="Icons\LeftArrow.png" />
     <None Remove="Icons\No.png" />
     <None Remove="Icons\OutputAV1.png" />
@@ -77,6 +78,7 @@
     <None Remove="Icons\OutputX265.png" />
     <None Remove="Icons\OutputX264.png" />
     <None Remove="Icons\plus.png" />
+    <None Remove="Icons\RBanner.png" />
     <None Remove="Icons\RightArrow..png" />
     <None Remove="Icons\save.png" />
     <None Remove="Icons\SelDown.png" />
@@ -154,6 +156,7 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Icons\Historic.png" />
+    <Resource Include="Icons\LBanner.png" />
     <Resource Include="Icons\LeftArrow.png" />
     <Resource Include="Icons\No.png" />
     <Resource Include="Icons\OutputAV1.png" />
@@ -178,6 +181,8 @@
     </Resource>
 
     <Resource Include="Icons\plus.png" />
+
+    <Resource Include="Icons\RBanner.png" />
 
     <Resource Include="Icons\RightArrow..png" />
 

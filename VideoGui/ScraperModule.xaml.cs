@@ -145,7 +145,7 @@ namespace VideoGui
         public ObservableCollection<ScraperData> scrapeDataList = [];
         public List<VideoIdFileName> ScheduledFiles = new List<VideoIdFileName>();
         DispatcherTimer CloseTimer = new DispatcherTimer();
-        DirectshortsScheduler directshortsScheduler = null;
+        public DirectshortsScheduler directshortsScheduler = null;
         DispatcherTimer CloseScrape = new DispatcherTimer(),
         TimerSimulate = new DispatcherTimer(), timer = new DispatcherTimer(),
            LocationTimer = new DispatcherTimer(), InternalTimer = new DispatcherTimer();
@@ -2185,7 +2185,7 @@ namespace VideoGui
                             cts.CancelAfter(TimeSpan.FromMilliseconds(500));
                             while (!cts.IsCancellationRequested && !canceltoken.IsCancellationRequested)
                             {
-                                System.Windows.Forms.Application.DoEvents();
+                            //    System.Windows.Forms.Application.DoEvents();
                                 await Task.Delay(100);
                             }
                             html = Regex.Unescape(await (sender as WebView2).ExecuteScriptAsync("document.body.innerHTML"));
@@ -2214,7 +2214,7 @@ namespace VideoGui
         {
             try
             {
-                string t = $"{Title.Replace("\n", "").Replace("\r", "").Trim()} {Id}";
+                string t = $"{Title.RemoveNewLineAndTrim()} {Id}";
 
 
                 //lstMain.Items.Insert(0, t);
@@ -4149,13 +4149,17 @@ namespace VideoGui
                         if (ScraperType == EventTypes.ShortsSchedule && directshortsScheduler is null && ReleaseDate.HasValue && ReleaseEndDate.HasValue)
                         {
                             string connectionStr = Invoker.InvokeWithReturn<string>(this, new CustomParams_GetConnectionString());
-                            directshortsScheduler = new DirectshortsScheduler(() => { Show(); },
-                                DoOnScheduleComplete, listSchedules,
-                                ReleaseDate.Value, ReleaseEndDate.Value,
-                                DoReportSchedule,
-                                DoScheduleTaskCancel,
-                                DoQuotaExceeded,
-                                ScheduleMax, canceltoken, IsTest);
+                            directshortsScheduler = 
+                                
+                                //new DirectshortsScheduler(Invoker, this);
+
+                              new DirectshortsScheduler(() => { Show(); },
+                               DoOnScheduleComplete, listSchedules,
+                               ReleaseDate.Value, ReleaseEndDate.Value,
+                               DoReportSchedule,
+                               DoScheduleTaskCancel,
+                               DoQuotaExceeded,
+                               ScheduleMax, canceltoken, IsTest);
                             directshortsScheduler.connectionString = connectionStr;
                         }
                         IsVideoLookup = true;
@@ -4368,7 +4372,7 @@ namespace VideoGui
                 ex.LogWrite($"DoOnLookupComplete {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
             }
         }
-        private bool DoOnScheduleComplete()
+        public bool DoOnScheduleComplete()
         {
             try
             {
@@ -4516,7 +4520,7 @@ namespace VideoGui
         }
         public bool HasCompleted = false;
         public Nullable<DateTime> LastSchedule = null;
-        private void DoReportSchedule(DateTime dateTime, string id, string title)
+        public void DoReportSchedule(DateTime dateTime, string id, string title)
         {
             try
             {
@@ -4539,7 +4543,7 @@ namespace VideoGui
                     }
                     lblLastNode.Content = $"{r} Scheduled";
                     //StatusBar.ApplyMargin();
-                    System.Windows.Forms.Application.DoEvents();
+                   
                     var nextSchedule = dateTime.AddMinutes(directshortsScheduler.LastGap);
                     Nullable<TimeSpan> st = LoadTime("ScheduleTimeStart");
                     Nullable<TimeSpan> et = LoadTime("ScheduleTimeEnd");
@@ -4555,7 +4559,7 @@ namespace VideoGui
                     else
                     {
                         HasCompleted = true;
-                        DateTime nextsch = nextSchedule.Date.AddDays(1);
+                        DateTime nextsch = nextSchedule.Date.AddDays(0);
 
                         var stdef = LoadTime("ScheduleTimeStart_Default");
                         if (stdef.HasValue)

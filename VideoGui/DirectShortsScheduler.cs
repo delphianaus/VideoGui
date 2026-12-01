@@ -22,8 +22,8 @@ namespace VideoGui
 {
     public class DirectshortsScheduler
     {
-        OnFinish DoOnFinish = null;
-        OnFinishBool DoOnFinishSchedulesComplete = null;
+        //OnFinish DoOnFinish = null;
+        public OnFinishBool DoOnFinishSchedulesComplete = null;
         int DateIndex = 0;
         public DateTime LastValidVideoScheduledAt = DateTime.MinValue, LastScheduledTime = DateTime.UtcNow.AddYears(-500);
         TimeOnly CurrentTime = new TimeOnly();
@@ -34,7 +34,7 @@ namespace VideoGui
         bool IsTest = true, IsFirstTime = true;
         public int lastgap = -1;
         public CancellationTokenSource canceltoken = new CancellationTokenSource();
-        List<ListScheduleItems> ScheduleList = new List<ListScheduleItems>();
+        public List<ListScheduleItems> ScheduleList = new List<ListScheduleItems>();
         public DateTime StartDate = DateTime.Now, EndDate = DateTime.Now, LastValidDate = DateTime.Now;
         List<DateTime> AvailableSchedules = new List<DateTime>();
         ReportVideoScheduled DoReportScheduled = null;
@@ -44,7 +44,16 @@ namespace VideoGui
         bool setup = false, BeginMode = false, FinishMode = false, FirstTime = false;
         public bool CanSchedule = true;
         CancellationTokenSource cts = null;
-        public DirectshortsScheduler(OnFinish doOnFinish, 
+        databasehook<object> Invoker = null;
+        object callingObject = null;
+        public DirectshortsScheduler(databasehook<object> _Invoker, object _CallingObject)
+        {
+            Invoker = _Invoker;
+            callingObject = _CallingObject;
+            Invoker?.Invoke(_CallingObject, new CustomParams_Init_Shorts_Scheduler());
+        }
+
+        public DirectshortsScheduler(OnFinish doOnFinish,
             OnFinishBool doOnFinishSchedulesComplete,
             List<ListScheduleItems> listSchedules,
             DateTime startDate, DateTime endDate,
@@ -61,7 +70,7 @@ namespace VideoGui
                 DoOnFinishSchedulesComplete = doOnFinishSchedulesComplete;
                 MaxNumberSchedules = maxNumberSchedules;
                 DoReportScheduled = doReportSchedule;
-                DoOnFinish = doOnFinish;
+                ///DoOnFinish = doOnFinish;
                 DoReportQuotaExceeded = reportQuotaExceeded;
                 ScheduleList = listSchedules;
                 StartDate = startDate;
@@ -298,7 +307,7 @@ namespace VideoGui
                             var updateResponse = updateRequest.Execute();// Async(cts.Token);
                             ScheduleNumber++;
                             DoReportScheduled(ScheduleAt, videoId, Title_str);
-                            
+
                             Task.Delay(200);
                             return FinishType.Scheduled;
                         }
@@ -432,7 +441,7 @@ namespace VideoGui
                 }
                 if (GapTime != TimeSpan.Zero)
                 {
-                    
+
                     var ScheduleDate = CurrentDate.ToDateTime(CurrentTime);
                     if (ScheduleDate >= StartDate && ScheduleDate <= EndDate && ScheduleNumber < MaxNumberSchedules)
                     {

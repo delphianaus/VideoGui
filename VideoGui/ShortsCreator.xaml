@@ -19,9 +19,30 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Themes/FluentWindowControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <BitmapImage x:Key="LB" UriSource="icons/LBanner.png"/>
+            <BitmapImage x:Key="RB" UriSource="icons/RBanner.png"/>
+            <Style x:Key="ToggleButtonSourceStyle" TargetType="{x:Type ToggleButton}">
+                <Setter Property="MinHeight" Value="45"/>
+                <Setter Property="MinWidth" Value="155"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                            <Image x:Name="PART_Image"  />
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="true">
+                                    <Setter TargetName="PART_Image" Property="Source" Value="{StaticResource RB}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="False">
+                                    <Setter TargetName="PART_Image" Property="Source" Value="{StaticResource LB}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </ui:FluentWindow.Resources>
-    <Grid Height="190" x:Name="gr1" VerticalAlignment="Top" Width="661" Margin="5,0,5,0" HorizontalAlignment="Left" >
+    <Grid Height="175" x:Name="gr1" VerticalAlignment="Center" Width="661" HorizontalAlignment="Center" >
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -33,7 +54,7 @@
                 <ui:ImageIcon Source="/Icons/computer.ico" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
-        <Grid Grid.Row="1" Height="147">
+        <Grid Margin="0,16,0,10" Grid.RowSpan="2">
             <GroupBox x:Name="brdFileInfo" BorderThickness="2,2,2,2" 
               Margin="0,3,0,41" BorderBrush="Aquamarine"
              MinHeight="84" Header="Shorts Creator" Width="662" HorizontalAlignment="Left" VerticalAlignment="Top" Height="100" >
@@ -53,6 +74,9 @@
                 </Canvas>
             </GroupBox>
             <Button x:Name="btnClose" Height="35" Width="123" Content="Close" Margin="0,0,10,-4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="btnClose_Click"/>
+            <ToggleButton x:Name="tbSource" Style="{DynamicResource ToggleButtonSourceStyle}"
+                  IsChecked="True" VerticalAlignment="Bottom" Width="90" Height="33"
+                  HorizontalAlignment="Left" Margin="9,0,0,-14" />
         </Grid>
     </Grid>
 </ui:FluentWindow>

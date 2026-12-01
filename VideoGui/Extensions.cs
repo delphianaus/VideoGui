@@ -32,6 +32,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.X86;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Policy;
 using System.Security.Principal;
 using System.Security.Principal;
@@ -159,6 +160,11 @@ namespace VideoGui
             return output;
         }
 
+
+        public static string RemoveNewLineAndTrim(this string output)
+        {
+            return output.Replace("\n", "").Replace("\r", "").Trim() ;
+        }
         public static string Unescape(this string output)
         {
             if (output == null || output.Length < 2)

@@ -590,6 +590,17 @@ namespace VideoGui.Models
         }
     }
 
+    public class CustomParams_Init_Shorts_Scheduler
+    {
+      
+
+        
+        public CustomParams_Init_Shorts_Scheduler()
+        {
+            
+        }
+    }
+
     public class CustomParams_TitleSelect
     {
         public ShortsDirectory UploadsReleaseInfo;

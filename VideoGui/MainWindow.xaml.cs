@@ -4024,13 +4024,24 @@ namespace VideoGui
         string _LastPTTitle = "";
         string _LastPTDesc = "";
 
-        private TResult scraperModule_Handler<TResult>(object tld, ScraperModule scraperModule)
+        private TResult scraperModule_Handler<TResult>(object tld, 
+            ScraperModule scraperModule)
         {
             try
             {
                 // Add restart Modules.
                 string logfile = "scraperModule_Handler";
-                if (tld is CustomParams_GetEncypt cpgd)
+                if (tld is CustomParams_Init_Shorts_Scheduler cpdss)
+                {
+                    if (scraperModule.directshortsScheduler is not null)
+                    {
+                        
+                        scraperModule.directshortsScheduler.DoOnFinishSchedulesComplete = scraperModule.DoOnScheduleComplete;
+                        scraperModule.directshortsScheduler.ScheduleList = scraperModule.listSchedules;
+                    }
+
+                }
+                else if (tld is CustomParams_GetEncypt cpgd)
                 {
                     string sql = "SELECT * FROM SETTINGS WHERE SETTINGNAME = @KY;";
                     byte[] encrypted = null;
