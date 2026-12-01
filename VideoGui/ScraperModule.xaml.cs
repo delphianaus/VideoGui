@@ -1847,7 +1847,7 @@ namespace VideoGui
                 if (IsLoaded)
                 {
                     wv2.Width = brdmain.Width - 7;
-                    wv2.Height = brdmain.Height - 2;
+                    wv2.Height = brdmain.Height - 6;
                 }
             }
             catch (Exception ex)
@@ -2021,7 +2021,7 @@ namespace VideoGui
                 Top = (Top != _top && _top != 0) ? _top : Top;
                 Width = (ActualWidth != _width && _width != 0) ? _width : Width;
                 Height = (ActualHeight != _height && _height != 0) ? _height : Height;
-                msuVideos.Width = Width - 5;
+                msuVideos.Width = Width - 6;
                 var thick = new Thickness(0, 0, 0, 0);
                 thick.Left = Width - 190;
                 if (ScraperType == EventTypes.FilteredVideoCompletion)
@@ -4677,13 +4677,14 @@ namespace VideoGui
                         brdmainA1.Width = brdmain.Width;
                         wv2A1.Width = brdmainA1.Width;
                         ActiveWebView[1].Width = brdmain.Width - 22;
-                        msuVideos.Width = e.NewSize.Width - 2;
+                        msuVideos.Width = e.NewSize.Width - 6;
                         StatusBar.Width = e.NewSize.Width - 1;
+
                     }
                     if (e.HeightChanged)
                     {
-                        brdmain.Height = IsDebug ? 150 : e.NewSize.Height - 230;/// was 230
-                        msuVideos.Height = 150;
+                        brdmain.Height = IsDebug ? 150 : e.NewSize.Height - 232;/// was 230
+                        msuVideos.Height = 147;
                         if (IsDebug)
                         {
                             var margin = brdmainA1.Margin;

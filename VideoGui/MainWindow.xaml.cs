@@ -7190,11 +7190,13 @@ namespace VideoGui
 
                             while (true)
                             {
-                                RegistryKey key2 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
-                                MaxWeights = key2.GetValueDouble("MaxWeight", 40);
-                                key2.Close();
+                                using (RegistryKey key2 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser))
+                                {
+                                    MaxWeights = key2.GetValueDouble("MaxWeight", 40);
+                                }
+                              
                                 // 8 720p threads. thread weight = 0.3
-                                // 6 1080p threads. thread weight = 0.5
+                                // 6 1080p threads. thread weight = 0.51
                                 // 5 1440p threads. thread weight = 0.7
                                 // 3 4k threads. thread weight - 1.0
 
