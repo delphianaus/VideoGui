@@ -203,7 +203,8 @@ namespace VideoGui
         CollectionViewSource availabletagsViewSource = new CollectionViewSource();
 
 
-
+        int dframe = 0;
+        double dfps = 0;
         int ThreadsInUse720p = 0, ThreadsInUse1080p = 0,
            ThreadsInUse1440p = 0, ThreadsInUse4k = 0;
 
@@ -6094,9 +6095,12 @@ namespace VideoGui
 
         public void AddRecord(bool IsXMLSource, bool ISFILESRC, bool IsElapsed,
             bool Is720P, bool IsMovie, bool IsYouTube, bool IsShorts,
-            int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode, bool IsDeleteMonitored, bool IsPersistantSource,
-        bool IsAdobe, string textstart, string textduration, string sourcedirectory, string destFilename,
-           Nullable<DateTime> twitchschedule = null, string RTMP = "", bool IsTwitchStream = false,
+            int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode, 
+            bool IsDeleteMonitored, bool IsPersistantSource,
+           bool IsAdobe, string textstart, string textduration, 
+           string sourcedirectory, string destFilename,
+           Nullable<DateTime> twitchschedule = null, 
+           string RTMP = "", bool IsTwitchStream = false,
            bool ismuxed = false, string muxdata = "")
         {
             try
@@ -6241,7 +6245,10 @@ namespace VideoGui
                             idx, ScriptFile, ScriptType,
                             false, true,
                             IsPersistantSource, IsAdobe, IsShorts, IsCreateShorts, "", ismuxed, muxdata);
-
+                        if (ismuxed)
+                        {
+                            InMemoryJob.Title = InMemoryJob.MultiFile;
+                        }
                         if (Final != TimeSpan.Zero || ISFILESRC)
                         {
                             InMemoryJob.EndPos = textduration;
@@ -6905,7 +6912,14 @@ namespace VideoGui
             {
                 lock (ProbeLock)
                 {
+
+
                     var Job = ProcessingJobs.Where(s => s.FileNoExt == record).FirstOrDefault();
+                    if (Job is null)
+                    {
+                        Job = ProcessingJobs.Where(s => s.IsMuxed && s.MultiFile.Contains(record)).FirstOrDefault();
+                    }
+
                     if (Job != null)
                     {
                         bool found = false;
@@ -7184,6 +7198,16 @@ namespace VideoGui
                         }
                         if (Job != null)
                         {
+                            if (Job.IsMuxed && Job.MuxData is string)
+                            {
+                                Job.IsShorts = false;
+                                Job.IsMulti = false;
+                                Job.Is4K = false;
+                                Job.IsMulti = false;
+                                Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
+                               
+
+                            }
                             bool found = false;
                             var x = GetEncryptedString(new int[] { 144, 57, 66, 70, 244, 192 }.Select(i => (byte)i).ToArray());
                             Process[] psa = Process.GetProcessesByName(x);
@@ -7220,6 +7244,7 @@ namespace VideoGui
                                 {
                                     break;
                                 }
+                               
                                 Task.Delay(100);
                                 var total = Math.Abs((DateTime.Now - LastSeen).TotalSeconds);
                                 if (total > 10)
@@ -7334,12 +7359,15 @@ namespace VideoGui
                             }
                             LineNum = 10;
 
-                            if (Job.IsMuxed || Job.ISFILESRC)
+                            if (Job.ISFILESRC)
                             {
                                 Job.Title = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
                                 Job.SourcePath = Path.GetDirectoryName(Job.MultiSourceDir);
                             }
+                            if (Job.IsMuxed)
+                            {
 
+                            }
                             if (Job.IsXMLSource)
                             {
                                 Job.Title = Path.GetFileNameWithoutExtension(Job.DestMFile);
@@ -7424,17 +7452,11 @@ namespace VideoGui
                             (Job.Is1440p) ? DestDirectory1440p :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
                             (Job.IsMovie) ? DestDirectoryMovie : DestDirectory720p;
-                            if (Job.ISFILESRC || Job.IsXMLSource || Job.IsTrimEncode)
+                            if (Job.ISFILESRC || Job.IsMuxed || Job.IsXMLSource || Job.IsTrimEncode)
                             {
                                 DestFile = Job.DestMFile;
                             }
-                            else if (Job.IsMuxed)
-                            {
-                                string dfile = Path.GetDirectoryName(zprocessingfile);
-                                string ff = dfile.Split('\\').ToList().LastOrDefault();
-                                string newd = dfile.Replace(ff, "Filtered");
-                                DestFile = Path.Combine(newd, Path.GetFileNameWithoutExtension(zprocessingfile) + ".mp4");
-                            }
+                            
                             else
                             {
                                 if ((Job.ScriptFile is not null) && (Job.ScriptFile != ""))
@@ -7454,7 +7476,7 @@ namespace VideoGui
                                 }
                             }
 
-
+                            
 
 
                             LineNum = 152;
@@ -7476,7 +7498,12 @@ namespace VideoGui
                             }
                             if (!Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC && !Job.IsXMLSource)
                             {
-                                mysourcefiles = SourceDirectory + "\\" + Job.SourceFile;
+                                if (Job.IsMuxed)
+                                {
+                                    string fnn = Path.GetFileName(Job.SourceFile);
+                                    mysourcefiles = SourceDirectory + "\\" + fnn;
+                                }
+                                else mysourcefiles = SourceDirectory + "\\" + Job.SourceFile;
                                 string filenames = Path.GetFileName(mysourcefiles);
                                 if ((!System.IO.File.Exists(mysourcefiles)) && (SourceDirectory != ""))
                                 {
@@ -7526,7 +7553,8 @@ namespace VideoGui
                                 Job.ProbeDate = DateTime.Now;
                                 Job.ProbeLock = true;
                                 LineNum = 17;
-                                if (!Job.IsShorts && (Job.Is720P || Job.IsYouTube || Job.IsDownloads || Job.IsMovie))
+                                if (!Job.IsShorts && (Job.Is720P || 
+                                    Job.IsYouTube || Job.IsDownloads || Job.IsMovie))
                                 {
                                     if (!await Job.Lock.WaitAsync(0))
                                     {
@@ -7550,7 +7578,7 @@ namespace VideoGui
                                     Job.ThreadType = ThreadType.IsShorts;
                                     Interlocked.Add(ref ThreadsInUse1080p, Weight);
                                 }
-                                if (Job.Is1440p)
+                                if (Job.Is1440p||Job.IsMuxed)
                                 {
                                     if (!await Job.Lock.WaitAsync(0))
                                     {
@@ -7559,7 +7587,6 @@ namespace VideoGui
                                     Job.AllowAdjust = (Job.ThreadWeight == 1.0);
                                     int Weight = (int)Math.Round(Job.ThreadWeight * 10);
                                     Job.ThreadType = ThreadType.Is1440p;
-                                    Interlocked.Add(ref ThreadsInUse1440p, Weight);
                                 }
                                 if (!Job.IsShorts && (Job.Is4K || Job.Is4KAdobe || Job.Is5K ||
                                   Job.IsMulti || Job.IsTwitchValid || Job.IsXMLSource ||
@@ -7671,7 +7698,7 @@ namespace VideoGui
                     Interlocked.Add(ref ThreadsInUse1080p, -Weight);
                     Job.RemovedWeight = true;
                 }
-                if (Job.Is1440p)
+                if (Job.Is1440p||Job.IsMuxed)
                 {
                     Job.Lock.Release();
                     int Weight = (int)Math.Round(Job.ThreadWeight * 10);
@@ -7909,13 +7936,16 @@ namespace VideoGui
                             DestFile = (Job.IsTwitchStream) ? DestDirectoryTwitch :
                             (Job.Is4K) ? DestDirectory4K :
                             (Job.Is1440p) ? DestDirectory1440p :
+                            
                             (Job.IsMovie) ? DestDirectoryMovie :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
                             (Job.IsMulti) ? Path.GetDirectoryName(Job.DestMFile) :
                             (Job.Is4KAdobe) ? DestDirectoryAdobe4K : DestDirectory720p;
 
                             DestFile = DestFile + "\\" + Job.SourceFile;
-                            if (Job.ISFILESRC || Job.IsTrimEncode) DestFile = Job.DestMFile;
+
+                            
+                            if (Job.ISFILESRC || Job.IsTrimEncode || Job.IsMuxed) DestFile = Job.DestMFile;
                         }
                         LineNum = 30;
                         string eee = "overide " + Job.X264Override.ToString();
@@ -9140,9 +9170,13 @@ namespace VideoGui
                 if (!job.IsMulti)
                 {
                     List<string> Files2 = new();
-                    Files2.AddRange(
-                     Directory.EnumerateFiles(job.SourcePath, job.SourceFile,
-                     SearchOption.AllDirectories).ToList().FirstOrDefault());
+                    if (!job.IsMuxed)
+                    {
+                        Files2.AddRange(
+                         Directory.EnumerateFiles(job.SourcePath, job.SourceFile,
+                         SearchOption.AllDirectories).ToList().FirstOrDefault());
+                    }
+                    else Files2.Add(job.SourceFile);
 
 
                     ffmpegbridge FileIndexer2 = new ffmpegbridge();
@@ -9477,7 +9511,7 @@ namespace VideoGui
                 ffmpeg.VideoCodec DecoderCodec = ffmpeg.VideoCodec.h264;
                 double aspectratio = -1;
                 LineNum = 54;
-                if ((audioStream != null) && (videoStream != null))
+                if ((audioStream != null || job.IsMuxed) && (videoStream != null))
                 {
                     job.Is5K = (videoStream.Width > 4000) ? true : false;
                     LineNum = 55;
@@ -9511,14 +9545,28 @@ namespace VideoGui
                     if (codec == ffmpeg.VideoCodec.mpeg2video.ToString()) DecoderCodec = ffmpeg.VideoCodec.mpeg2video;
                     if (codec == ffmpeg.VideoCodec.msmpeg4v3.ToString()) DecoderCodec = ffmpeg.VideoCodec.msmpeg4v3;
                     double videowidth = videoStream.Width, videoheight = videoStream.Height;
-                    if (ChkAutoAAC_IsChecked)
+                    if (!job.IsMuxed)
                     {
-                        LineNum = 56;
-                        if (!audioStream.Codec.ToLower().Contains("vorbis") &&
-                           (!audioStream.Codec.ToLower().Contains("ac-3")) &&
-                           (!audioStream.Codec.ToLower().Contains("mp-3")))
+                        if (ChkAutoAAC_IsChecked)
                         {
-                            audioStream.AAC_VbrMode(5, job.Is48K);
+                            LineNum = 56;
+                            if (!audioStream.Codec.ToLower().Contains("vorbis") &&
+                               (!audioStream.Codec.ToLower().Contains("ac-3")) &&
+                               (!audioStream.Codec.ToLower().Contains("mp-3")))
+                            {
+                                audioStream.AAC_VbrMode(5, job.Is48K);
+                            }
+                            else
+                            {
+                                if (job.IsAc3_2Channel || job.IsAc3_2Channel)
+                                {
+                                    audioStream.AAC_VbrMode(5, job.Is48K);
+                                }
+                                else
+                                {
+                                    if (!job.IsMulti) audioStream.CopyStream();
+                                }
+                            }
                         }
                         else
                         {
@@ -9528,29 +9576,18 @@ namespace VideoGui
                             }
                             else
                             {
-                                if (!job.IsMulti) audioStream.CopyStream();
-                            }
-                        }
-                    }
-                    else
-                    {
-                        if (job.IsAc3_2Channel || job.IsAc3_2Channel)
-                        {
-                            audioStream.AAC_VbrMode(5, job.Is48K);
-                        }
-                        else
-                        {
-                            if (_cmbaudiomodeSelectedIndex == -1)
-                            {
-                                if (!job.IsMulti) audioStream.CopyStream();
-                            }
-                            else
-                            {
-                                if (!job.IsMulti)
+                                if (_cmbaudiomodeSelectedIndex == -1)
                                 {
-                                    audioStream = _cmbaudiomodeSelectedIndex == 0 ? audioStream.CopyStream() :
-                                   (_cmbaudiomodeSelectedIndex == 1) ? audioStream.SetMp3(1024 * 128) :
-                                   (_cmbaudiomodeSelectedIndex == 2) ? audioStream.AAC_VbrMode(5) : audioStream;
+                                    if (!job.IsMulti) audioStream.CopyStream();
+                                }
+                                else
+                                {
+                                    if (!job.IsMulti)
+                                    {
+                                        audioStream = _cmbaudiomodeSelectedIndex == 0 ? audioStream.CopyStream() :
+                                       (_cmbaudiomodeSelectedIndex == 1) ? audioStream.SetMp3(1024 * 128) :
+                                       (_cmbaudiomodeSelectedIndex == 2) ? audioStream.AAC_VbrMode(5) : audioStream;
+                                    }
                                 }
                             }
                         }
@@ -9711,7 +9748,7 @@ namespace VideoGui
                         }
 
 
-                        if ((job.Is1440p) && (videoStream.Height > 1440))
+                        if ((job.Is1440p||job.IsMuxed) && (videoStream.Height > 1440))
                         {
                             job.ThreadWeight = 1.4;
                             if (job.AllowAdjust)
@@ -9720,8 +9757,15 @@ namespace VideoGui
                                 int Weight = (int)Math.Round(10 * 0.4);
                                 Interlocked.Add(ref ThreadsInUse1440p, Weight);
                             }
-                            videoStream = videoStream.SetSize(-1, 1440, aspectratio,
-                                ArModulas.ToInt(), Scaling.lanczos, 0, 0, 0, 0,"",IsAMD);
+                           
+                            videoStream = videoStream.SetSize(-2, 1440, aspectratio,
+                                ArModulas.ToInt(), Scaling.lanczos, 0, 0, 0, 0, "", false);
+                            if (IsAMD)
+                            {
+                               
+                                HardwareAcceleration = HardwareAccelerator.vulkan;
+                            }
+                            audioStream.CopyStream();
                         }
                         if ((job.Is1440p) && (videoStream.Framerate > 25))
                         {
@@ -9800,7 +9844,7 @@ namespace VideoGui
                         else
                         {
                             samplesize = 5.4M;
-                            audioStream.CopyStream();
+                            if (!job.IsMuxed) audioStream.CopyStream();
                         }
                         if (job.IsXMLSource) samplesize = 57M;
                     }
@@ -9820,8 +9864,23 @@ namespace VideoGui
                     if (job.Is720P && !job.IsMovie) _av1crf = 32;
                     if (job.Is720P && job.IsMovie) _av1crf = 28;
                     LockedDeviceID = 0;
-                    conversion.AddStream(videoStream).AddStream(audioStream)
-                                                     .AddTotalFrames(TotalFrames)
+                    conversion.AddStream(videoStream);
+
+                    if (!job.IsMuxed)
+                    {
+                        conversion.AddStream(audioStream);
+                    }
+                    else conversion.SetInputFrameRate(dfps);
+                    if (TotalFrames == 0)
+                    {
+                        TotalFrames = dframe;
+
+                    }
+                    if (totalseconds == 0)
+                    {
+                        totalseconds = dframe * dfps;
+                    }
+                    conversion.AddTotalFrames(TotalFrames)
                                                      .UseTextStream(TextStreamId, HasText)
                                                      .SetAV1Params(_av1Preset, _av1crf)
                                                      .SetOutput(DestFile, job.IsTwitchActive)
@@ -9832,9 +9891,10 @@ namespace VideoGui
                                                      .SetOverlay(@"c:\videogui\logo1.png", (job.IsShorts && job.IsCreateShorts > 0))
                                                      .SetConcat(job.IsTrimEncode || job.IsMulti || job.IsXMLSource, job.GetCutList())
                                                      .SetMuxing(job.IsMuxed, job.MuxData)
-                                                     .UseHardwareAcceleration(_GPUEncode ? HardwareAcceleration : HardwareAccelerator.software, DecoderCodec, Encoder, LockedDeviceID)
-                                                     .SetVSync(VSyncEnable ? VsyncParams.vfr : VsyncParams.auto)
-                                                     .SetVideoBitrate(_MinBitRate, _MaxBitRate, _BitRateBuffer, Encoder, job.IsComplex, job.ComplexMode, _isCopy);
+                                                     .UseHardwareAcceleration(_GPUEncode ? HardwareAcceleration : HardwareAccelerator.software, DecoderCodec, Encoder, LockedDeviceID, IsMuxed:job.IsMuxed)
+                                                     .SetVSync(VSyncEnable ? VsyncParams.vfr : VsyncParams.auto);
+
+                    if (!job.IsMuxed) conversion.SetVideoBitrate(_MinBitRate, _MaxBitRate, _BitRateBuffer, Encoder, job.IsComplex, job.ComplexMode, _isCopy);
                     LineNum = 86;
                     conversion.OnConverteringData += new ConverterOnDataEventHandler(OnConvertingEvent);
                     conversion.OnConverterProgress += new ConverterOnProgressEventHandler(OnProgressEvent);
@@ -11533,6 +11593,10 @@ namespace VideoGui
 
 
                 await ffprobe.ProbeFile(newfile, job.Is1440p);
+
+               
+                (dframe, dfps) = ffprobe.GetDetected();
+                
                 LineNum = 5;
                 lock (thispLock)
                 {

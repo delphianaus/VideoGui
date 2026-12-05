@@ -30,18 +30,18 @@
         </ui:TitleBar>
         <Grid Grid.Row="1">
             <Canvas VerticalAlignment="Top">
-                <Border x:Name="brdFileInfo" BorderThickness="2" BorderBrush="Black" Height="49" Margin="6,3,5,0" Width="717" VerticalAlignment="Top">
+                <Border x:Name="brdFileInfo" BorderThickness="2" BorderBrush="CadetBlue" Height="49" Margin="6,3,5,0" Width="717" VerticalAlignment="Top">
                     <Canvas x:Name="CnvMedialElements" Margin="0,0,0,4">
-                        <Label Content="Source Directory" HorizontalAlignment="Left" VerticalAlignment="Center" Height="26" Canvas.Left="9" Canvas.Top="9" VerticalContentAlignment="Center"/>
-                        <TextBox x:Name="txtsrcdir" HorizontalAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Top" Width="429" Canvas.Left="120" Canvas.Top="14"/>
-                        <Button x:Name="btnSelectSourceDir" Width="20" Height="20" Canvas.Left="554" Canvas.Top="12" Click="btnSelectSourceDir_Click"  VerticalAlignment="Top" HorizontalAlignment="Center" />
-                        <CheckBox x:Name="chkDest" Content="Custom Destination" Canvas.Top="12" Width="124"  Canvas.Left="579" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                        <Label Content="Source Directory" HorizontalAlignment="Center" VerticalAlignment="Center" Height="26" Canvas.Left="9" Canvas.Top="9" VerticalContentAlignment="Center" FontSize="14"/>
+                        <TextBox x:Name="txtsrcdir" HorizontalAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Top" Width="429" Canvas.Left="120" Canvas.Top="12" FontSize="16"/>
+                        <Button x:Name="btnSelectSourceDir" Width="20" Height="20" Canvas.Left="554" Canvas.Top="12" Click="btnSelectSourceDir_Click" HorizontalAlignment="Center" />
+                        <CheckBox x:Name="chkDest" Content="Custom Destination" Canvas.Top="12" Width="124"  Canvas.Left="579" HorizontalAlignment="Center" LostFocus="chkDest_LostFocus"/>
                     </Canvas>
                 </Border>
-                <MSU:MultiListbox x:Name="msuAudioJoiner" ItemHeight="15" SelectionMode="Multiple"
-        Header="Source Files" Width="722" FontSize="13" IsDarkMode="True"
-        VerticalAlignment="Top" VerticalContentAlignment="Bottom" 
-        Height="207" HorizontalAlignment="Left" Margin="4,50,0,0">
+                <MSU:MultiListbox x:Name="msuAudioJoiner" ItemHeight="17" SelectionMode="Multiple"
+                    Header="Source Files" Width="722" FontSize="14" IsDarkMode="True" BorderBrush="CadetBlue"
+                    VerticalAlignment="Top" VerticalContentAlignment="Bottom" 
+                    Height="224" HorizontalAlignment="Left" Canvas.Left="4" Canvas.Top="50">
                     <MSU:MultiListbox.ColumnDefinitions>
                         <MSU:MultiListboxColumnDefinition HeaderText="Source Filename" Name="filename"
                        DataField="FileName" WidthBinding="SrcFileNameWidth" ComponentType="TextBlock"/>
@@ -53,14 +53,16 @@
                 </MSU:MultiListbox>
             </Canvas>
 
-            <Border x:Name="brdControls" BorderBrush="Black" BorderThickness="2" Height="88"  Width="716" Margin="6,0,3,6" HorizontalAlignment="Left" VerticalAlignment="Bottom">
-                <Canvas x:Name="cnvcontrols" Margin="0,1,0,-1">
-                    <Button x:Name="btnJoinAll" IsEnabled="False" HorizontalAlignment="Center" Content="Process ALL" Width="90" Height="30" Click="btnRename_Click" Canvas.Left="14" Canvas.Top="18" VerticalAlignment="Top"/>
-                    <Button x:Name="btnClose" Content="Close" Width="90" Height="30" Click="btnClose_Click" HorizontalAlignment="Center" Canvas.Left="603" Canvas.Top="18" VerticalAlignment="Center"/>
-                    <Label Name="lblSetDest" Content="Destination Directory :" Canvas.Left="111" HorizontalAlignment="Center" Canvas.Top="26" VerticalAlignment="Top"/>
-                    <Button x:Name="btnSetDetDir" Width="22" Height="22" Canvas.Left="543" HorizontalAlignment="Center" VerticalAlignment="Top" Canvas.Top="22" Click="btnSetDetDir_Click"/>
-                    <TextBox x:Name="txtDestDir" Width="298" Height="22" Canvas.Left="240" HorizontalAlignment="Center" Canvas.Top="22" VerticalAlignment="Center"/>
-                    <Button x:Name="btnSelectJoin" IsEnabled="False" Content="Process Selected" Width="164" Height="30"  Canvas.Left="14" Canvas.Top="53" Click="btnSelectJoin_Click"/>
+            <Border x:Name="brdControls" BorderBrush="CadetBlue" BorderThickness="2" Height="48"  Width="716" Margin="6,0,3,6" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                <Canvas x:Name="cnvcontrols">
+                    <Button x:Name="btnJoinAll" IsEnabled="False" Content="Process ALL" Width="90" Height="30" Click="btnRename_Click" Canvas.Left="9" Canvas.Top="7"/>
+                    <Button x:Name="btnClose" Content="Close" Width="90" Height="30" Click="btnClose_Click" Canvas.Left="611" Canvas.Top="7"/>
+                    <Label Name="lblSetDest" Content="Destination Directory :" Canvas.Left="235" HorizontalAlignment="Center" Canvas.Top="13" VerticalAlignment="Top" FontSize="14"/>
+                    <Button x:Name="btnSetDetDir" Width="22" Height="22" Canvas.Left="559" Canvas.Top="11" Click="btnSetDetDir_Click"/>
+                    <TextBox x:Name="txtDestDir" Width="173" Height="22" Canvas.Left="376" HorizontalAlignment="Left" Canvas.Top="11" VerticalAlignment="Center" FontSize="16"/>
+                    <Button x:Name="btnSelectJoin" IsEnabled="False" Content="Process Selected" Width="122" Height="30" 
+                       Canvas.Left="104" Canvas.Top="7" 
+                       Click="btnSelectJoin_Click"/>
                 </Canvas>
             </Border>
         </Grid>

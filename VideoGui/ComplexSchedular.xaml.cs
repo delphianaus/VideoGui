@@ -143,7 +143,7 @@ namespace VideoGui
                 txtDuration.KeyUp += keyupEventHandler;
                 txtsrcdir.KeyUp += keyupEventHandler;
                 txtStart.KeyUp += keyupEventHandler;
-                txtMuxExt.KeyUp += keyupEventHandler;
+
                 DataObject.AddPastingHandler(txtStart, OntextPaste);
                 DataObject.AddPastingHandler(txtDuration, OntextPaste);
             }
@@ -257,7 +257,7 @@ namespace VideoGui
                             List<string> timespans = time.Split("-").ToList();
                             TimeSpan Start = timespans.FirstOrDefault().FromStrToTimeSpan();
                             TimeSpan End = timespans.LastOrDefault().FromStrToTimeSpan() - Start;
-                            DoAddRecord?.Invoke(false,false,false, true, false, false,false, 0, true, false, false, false,
+                            DoAddRecord?.Invoke(false, false, false, true, false, false, false, 0, true, false, false, false,
                                  true, Start.ToFFmpeg(), End.ToFFmpeg(), txtsrcdir.Text,
                                  txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}");
                         }
@@ -330,22 +330,41 @@ namespace VideoGui
             {
                 if (IsLoaded && WidthChanged && Ready)
                 {
-                    msuComplexSchedules.Width = _w - 18+12;
-                    brdtimes.Width = _w - (925 - 369)+2+12;
+                    msuComplexSchedules.Width = _w - 18 + 12;
+                    brdtimes.Width = _w - 588;
                     brdFileInfo.Width = _w - 20 + 12;
                     CnvTimes.Width = brdtimes.Width;
-                    var srw = _w - 850;
                     var dsw = _w - 850;
-                    SrcFileNameWidth = srw < 250 ? 250 : srw;
                     DestFileNameWidth = dsw < 250 ? 250 : dsw;
-                    Canvas.SetLeft(btnSelectSourceDir, _w - 38);
+                    int wcd = ChkMuxer.IsChecked.Value ? 600 : 176;
                     Canvas.SetLeft(btnSelectDestDir, _w - 38);
+
                     txtdestdir.Width = _w - 190;
-                    txtsrcdir.Width = _w - 190;
+
+                    var nel = Canvas.GetLeft(btnNew);
+                    Canvas.SetLeft(tbSource, nel - 80);
+                    if (ChkMuxer.IsChecked.Value)
+                    {
+                        resizemuxs();
+                    }
+                    else
+                    {
+                        txtsrcdir.Width = txtdestdir.Width;
+                        var mgn = Canvas.GetLeft(btnSelectDestDir);
+                        Canvas.SetLeft(btnSelectSourceDir, mgn);
+                    }
+
+
+
+
+                    int wc = ChkMuxer.IsChecked.Value ? 750 : 190;
+
                     Canvas.SetLeft(tglflip, _w - 112);
-                    Canvas.SetLeft(tbSource, _w - 682);
                     Canvas.SetLeft(btnInject, _w - 182);
                     Canvas.SetLeft(btnNew, _w - 262);
+                    txtFilename.Width = txtdestdir.Width;
+                    var nel2 = Canvas.GetLeft(btnNew);
+                    Canvas.SetLeft(tbSource, nel2 - 99);
                 }
                 if (IsLoaded && HeightChanged && Ready)
                 {
@@ -400,6 +419,8 @@ namespace VideoGui
                     }
                     string fn = Path.GetFileNameWithoutExtension(txtsrcdir.Text);
                     string ext = Path.GetExtension(txtsrcdir.Text);
+                    if (ChkMuxer.IsChecked.Value) fn = "";
+                    ext = ChkMuxer.IsChecked.Value ? ".mp4" : ext;
                     string outfile = fn + fname + ext;
                     txtFilename.Text = outfile;
                 }
@@ -416,7 +437,8 @@ namespace VideoGui
             {
                 RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
                 string rootfolder = key.GetValueStr("SourceDirFiles", @"c:\");
-                string root = key.GetValueStr("SourceAdobe", @"c:\");
+                string keyStr = ChkMuxer.IsChecked.Value ? "MuxSource" : "SourceAdobe";
+                string root = key.GetValueStr(keyStr, @"c:\videogui");
                 key?.Close();
                 //txtdestdir.Text = rootfolder;
 
@@ -458,33 +480,48 @@ namespace VideoGui
                     else
                     {
                         var fld = new OpenFileDialog();
-                        fld.Filter = "mp4|*.mp4|mkv|*.mkv";
-                        fld.DefaultExt = "*.mp4";
+                        bool IsSource = false;
+                        if (sender is System.Windows.Controls.Button btn && btn is not null)
+                        {
+                            if (btn.Name == "btnSelectSourceDir")
+                            {
+                                fld.Filter = "m4v|*.m4v|mp4|*.mp4|mkv|*.mkv";
+                                fld.DefaultExt = "*.m4v";
+                                IsSource = true;
+                            }
+                            if (btn.Name == "btnSelectAudio")
+                            {
+                                fld.Filter = "aac|*.aac|mp3|*.mp3";
+                                fld.DefaultExt = "*.aac";
+                            }
+                        }
                         fld.DefaultDirectory = root;
                         fld.Multiselect = false;
                         var fd = fld.ShowDialog();
                         if ((fd != null) && (fd.Value == true))
                         {
+                            btnInject.IsEnabled = false;
                             string src = fld.FileName;
                             string SelectedDir = System.IO.Path.GetDirectoryName(src);
                             key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
-                            key.SetValue("SourceAdobe", SelectedDir);
+                            key.SetValue("MuxSource", SelectedDir);
                             key?.Close();
-                            txtsrcdir.Text = src;
+
                             string fname = "";
-                            if (Chk720P.IsChecked == true)
+                            if (IsSource)
                             {
-                                fname = " (Edt720)";
+                                txtsrcdir.Text = src;
+                                string fn = Path.GetFileNameWithoutExtension(txtsrcdir.Text);
+                                string ext = ".mp4";// "";
+                                string outfile = fn+ext;
+                                txtFilename.Text = outfile;
                             }
-                            else if (ChkShorts.IsChecked == true)
+                            else txtSelectAudio.Text = src;
+                            if (txtSelectAudio.Text != "" && txtsrcdir.Text != "" 
+                                && txtdestdir.Text != "")
                             {
-                                fname = " (shorts)";
+                                btnInject.IsEnabled = true;
                             }
-                            string fn = Path.GetFileNameWithoutExtension(txtsrcdir.Text);
-                            string ext = Path.GetExtension(txtsrcdir.Text);
-                            string outfile = fn + fname + ext;
-                            string destdir = Path.Combine(txtdestdir.Text, outfile);
-                            txtFilename.Text = destdir;
                         }
                     }
                 }
@@ -706,8 +743,6 @@ namespace VideoGui
                     ReleaseDate.Value = item2.TwitchSchedule;
                     ChkTwitch.IsChecked = item2.IsTwitchStream;
                     ChkMuxer.IsChecked = item2.IsMuxed;
-                    txtMuxExt.Text = item2.MuxData;
-                    txtMuxExt.Visibility = (ChkMuxer.IsChecked.Value) ? Visibility.Visible : Visibility.Hidden;
                     if (ChkTwitch.IsChecked.Value || Chk720P.IsChecked.Value || ChkShorts.IsChecked.Value)
                     {
                         SetEditboxes(true);
@@ -757,8 +792,6 @@ namespace VideoGui
                     ReleaseDate.Value = item.TwitchSchedule;
                     ChkTwitch.IsChecked = item.IsTwitchStream;
                     ChkMuxer.IsChecked = item.IsMuxed;
-                    txtMuxExt.Text = item.MuxData;
-                    txtMuxExt.Visibility = (ChkMuxer.IsChecked.Value) ? Visibility.Visible : Visibility.Hidden;
                     if (ChkTwitch.IsChecked.Value || Chk720P.IsChecked.Value || ChkShorts.IsChecked.Value)
                     {
                         SetEditboxes(true);
@@ -804,11 +837,22 @@ namespace VideoGui
             try
             {
                 SetupHandlers();
+
                 tglflip.IsChecked = true;
+                btnSelectAudio.Visibility = Visibility.Hidden;
+                txtSelectAudio.Visibility = Visibility.Hidden;
                 RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
                 string rootfolder = key.GetValueStr("DestinationDir", "c:\\");
                 key?.Close();
+                Width--;
+                Height--;
+                Width++;
+                Height++;
                 txtdestdir.Text = rootfolder;
+                var nel = Canvas.GetLeft(btnNew);
+                Canvas.SetLeft(tbSource, nel - 99);
+
+                var nel2 = Canvas.GetLeft(tbSource);
                 Invoker?.Invoke(this, new CustomParams_Initialize(0));
                 LocationChanger.Interval = TimeSpan.FromMilliseconds(10);
                 LocationChanger.Tick += LocationChanger_Tick;
@@ -879,26 +923,31 @@ namespace VideoGui
                     }
                     else duration = txtDuration.Text;
                 }
+                if (!txtFilename.Text.EndsWith(".mp4"))
+                {
+                    txtFilename.Text += ".mp4";
+                }
                 bool IsAdobe = txtdestdir.Text.ToLower() == adobedir.ToLower();
                 Nullable<DateTime> twitchdata = null;
                 twitchdata = (ReleaseDate.Value.HasValue) ? ReleaseDate.Value.Value : null;
                 DoAddRecord?.Invoke(false,
                     !tbSource.IsChecked.Value,
-                    ChkElapsed.IsChecked.Value, 
+                    ChkElapsed.IsChecked.Value,
                     Chk720P.IsChecked.Value,
                     false,
                     false,
-                    ChkShorts.IsChecked.Value, 
+                    ChkShorts.IsChecked.Value,
                     0,  // number 4
-                    ChkEnableTrim.IsChecked.Value, 
+                    ChkEnableTrim.IsChecked.Value,
                     ChkCut.IsChecked.Value,
                     chkDeleteMonitored.IsChecked.Value,
                     chkPersistantSource.IsChecked.Value,
                     IsAdobe,
                     txtStart.Text, duration, txtsrcdir.Text,
                     txtdestdir.Text + "\\" + txtFilename.Text,
-                    twitchdata, (ChkTwitch.IsChecked.Value ? RTMP : ""), ChkTwitch.IsChecked.Value,
-                    ChkMuxer.IsChecked.Value, txtMuxExt.Text);
+                    twitchdata, (ChkTwitch.IsChecked.Value ? RTMP : ""), 
+                    ChkTwitch.IsChecked.Value,
+                    ChkMuxer.IsChecked.Value, txtSelectAudio.Text);
 
             }
             catch (Exception ex)
@@ -1149,53 +1198,6 @@ namespace VideoGui
 
         }
 
-        private void btnAddMux_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
-                string root = key.GetValueStr("SourceAdobe", @"c:\");
-                key?.Close();
-
-                if (root != @"c:\")
-                {
-                    string last = root.Split('\\').ToList().LastOrDefault();
-                    string newdir = root.Replace(last, "filtered");
-                    List<string> tobeprocessed = new List<string>();
-                    var processingfiles = Directory.EnumerateFiles(root, "*.mp4", SearchOption.AllDirectories).ToList();
-                    var processedfiles = Directory.EnumerateFiles(newdir, "*.mp4", SearchOption.AllDirectories).ToList();
-                    List<string> pf = processedfiles.Select(file => Path.GetFileNameWithoutExtension(file)).ToList();
-                    foreach (var file in processingfiles)
-                    {
-                        string dir = Path.GetDirectoryName(file);
-                        string fileb = Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + "b.mp3");
-                        string filep = Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + "p.mp3");
-                        string fileo = Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + "o.mp3");
-                        if (File.Exists(fileb) && File.Exists(filep) && File.Exists(fileo))
-                        {
-                            tobeprocessed.Add(file);
-                        }
-                    }
-                    foreach (var tbpfile in tobeprocessed)
-                    {
-                        DoAddRecord?.Invoke(false,false,tbSource.IsChecked.Value, ChkElapsed.IsChecked.Value, Chk720P.IsChecked.Value,false,
-                            ChkShorts.IsChecked.Value, 0,
-                            ChkEnableTrim.IsChecked.Value, ChkCut.IsChecked.Value,
-                            chkDeleteMonitored.IsChecked.Value, chkPersistantSource.IsChecked.Value,
-                            false, txtStart.Text, "", tbpfile,
-                            txtdestdir.Text + "\\" + txtFilename.Text,
-                            null, "", ChkTwitch.IsChecked.Value,
-                            ChkMuxer.IsChecked.Value, txtMuxExt.Text);
-                    }
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ex.LogWrite($"btnAddMux_Click {MethodBase.GetCurrentMethod().Name} {ex.Message} {this}");
-            }
-        }
-
         private void OnMouseClick(object sender, RoutedEventArgs e)
         {
             try
@@ -1214,15 +1216,46 @@ namespace VideoGui
                 {
                     bool CompChecked = false;
                     (CompName, CompChecked) = (FormCheckBox.Name, FormCheckBox.IsChecked.Value);
+
+                    if (CompName != "ChkMuxer")
+                    {
+                        btnSelectAudio.Visibility = Visibility.Hidden;
+                        txtSelectAudio.Visibility = btnSelectAudio.Visibility;
+                        txtsrcdir.Width = txtdestdir.Width;
+
+                        lblSourceInfo.Content = "Source Directory";
+                    }
                     switch (CompName)
                     {
                         case "ChkMuxer":
                             {
                                 bool IsCheckedMux = ChkMuxer.IsChecked.Value || CompChecked;
-                                txtMuxExt.Visibility = (IsCheckedMux) ? Visibility.Visible : Visibility.Hidden;
-                                lblmux.Visibility = txtMuxExt.Visibility;
-                                btnAddMux.Visibility = txtMuxExt.Visibility;
-                                // ComboShortType.SelectedIndex = -1;
+                                btnSelectAudio.Visibility = IsCheckedMux ? Visibility.Visible : Visibility.Hidden;
+                                txtSelectAudio.Visibility = btnSelectAudio.Visibility;
+                                int wcd = IsCheckedMux ? 600 : 176;
+
+                                
+                                if (IsCheckedMux)
+                                {
+                                    btnInject.IsEnabled = false;
+                                    resizemuxs();
+                                    lblSourceInfo.Content = "Source FIles";
+                                }
+                                else
+                                {
+                                    btnInject.IsEnabled = true;
+                                    lblSourceInfo.Content = "Source Directory";
+                                    txtsrcdir.Width = txtdestdir.Width;
+                                    var mgn = Canvas.GetLeft(btnSelectDestDir);
+                                    Canvas.SetLeft(btnSelectSourceDir, mgn);
+                                }
+
+
+
+
+
+
+
                                 Chk720P.IsChecked = false;
                                 ChkEnableTrim.IsChecked = false;
                                 ChkCut.IsChecked = false;
@@ -1238,8 +1271,8 @@ namespace VideoGui
                                 SetEditboxes(IsChecked);
                                 if (CompChecked)
                                 {
-                                    txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                    lblmux.Visibility = txtMuxExt.Visibility;
+                                    //txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                    //lblmux.Visibility = txtMuxExt.Visibility;
 
                                     ChkShorts.IsChecked = false;
                                     ChkEnableTrim.IsChecked = false;
@@ -1256,8 +1289,8 @@ namespace VideoGui
                                 SetEditboxes(IsChecked);
                                 if (CompChecked)
                                 {
-                                    txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                    lblmux.Visibility = txtMuxExt.Visibility;
+                                    //.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                    //lblmux.Visibility = txtMuxExt.Visibility;
 
                                     Chk720P.IsChecked = false;
                                     ChkEnableTrim.IsChecked = false;
@@ -1271,8 +1304,8 @@ namespace VideoGui
                         case "ChkCreateShorts":
                             {
                                 bool IsChecked = ChkShorts.IsChecked.Value && CompChecked;
-                                txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                lblmux.Visibility = txtMuxExt.Visibility;
+                                //.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                //lblmux.Visibility = txtMuxExt.Visibility;
 
                                 SetEditboxes(IsChecked);
                                 //ComboShortType.SelectedIndex = (!IsChecked) ? -1 : ComboShortType.SelectedIndex;
@@ -1283,8 +1316,8 @@ namespace VideoGui
                             {
                                 if (CompChecked)
                                 {
-                                    txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                    lblmux.Visibility = txtMuxExt.Visibility;
+                                    //txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                    //lblmux.Visibility = txtMuxExt.Visibility;
                                     //  ComboShortType.SelectedIndex = -1;// IsChecked = false;
                                     Chk720P.IsChecked = false;
                                     ChkEnableTrim.IsChecked = false;
@@ -1300,8 +1333,8 @@ namespace VideoGui
                         case "ChkEnableTrim":
                             {
                                 bool IsChecked = !ChkShorts.IsChecked.Value || !Chk720P.IsChecked.Value || CompChecked;
-                                txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                lblmux.Visibility = txtMuxExt.Visibility;
+                                //txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                //lblmux.Visibility = txtMuxExt.Visibility;
 
                                 SetEditboxes(!IsChecked);
                                 if (CompChecked)
@@ -1342,8 +1375,8 @@ namespace VideoGui
                                 SetEditboxes(!IsChecked);
                                 if (CompChecked)
                                 {
-                                    txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
-                                    lblmux.Visibility = txtMuxExt.Visibility;
+                                    //txtMuxExt.Visibility = (!CompChecked) ? Visibility.Visible : Visibility.Hidden;
+                                    //lblmux.Visibility = txtMuxExt.Visibility;
 
                                     Chk720P.IsChecked = false;
                                     ChkShorts.IsChecked = false;
@@ -1360,6 +1393,20 @@ namespace VideoGui
             {
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
+        }
+
+        private void resizemuxs()
+        {
+            lblSourceInfo.Content = "Source Files";
+            txtsrcdir.Width = (CnvMedialElements.ActualWidth / 2) - 110;
+            txtSelectAudio.Width = txtsrcdir.Width;
+            var mgn = Canvas.GetLeft(btnSelectDestDir);
+            Canvas.SetLeft(btnSelectAudio, mgn);
+            var mgn2 = Canvas.GetLeft(txtsrcdir) + txtsrcdir.Width + 10;
+            Canvas.SetLeft(btnSelectSourceDir, mgn2);
+            var btn2 = Canvas.GetLeft(btnSelectAudio);
+            btn2 = btn2 - txtSelectAudio.Width - 10;
+            Canvas.SetLeft(txtSelectAudio, btn2);
         }
 
         private void keyupEventHandler(object sender, KeyEventArgs e)
@@ -1399,11 +1446,7 @@ namespace VideoGui
                                     ChkElapsed.Focus();
                                     break;
                                 }
-                            case "txtMuxExt":
-                                {
-                                    txtMuxExt.Focus();
-                                    break;
-                                }
+
                         }
                     }
                 }
@@ -1433,7 +1476,14 @@ namespace VideoGui
                 txtdestdir.Clear();
                 txtFilename.Clear();
                 ChkMuxer.IsChecked = false;
-                txtMuxExt.Text = "";
+
+                btnSelectAudio.Visibility = Visibility.Hidden;
+                txtSelectAudio.Visibility = btnSelectAudio.Visibility;
+                txtsrcdir.Width = 710;
+                var mgn = btnSelectSourceDir.Margin;
+                mgn.Left = 865;
+                btnSelectSourceDir.Margin = mgn;
+                lblSourceInfo.Content = "Source Directory";
                 SetEditboxes(false);
             }
             catch (Exception ex)

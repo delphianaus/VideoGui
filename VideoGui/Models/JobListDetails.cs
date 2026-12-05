@@ -278,7 +278,9 @@ namespace VideoGui
                 ex.LogWrite($"{this} {MethodBase.GetCurrentMethod().Name}");
             }
         }
-        public JobListDetails(bool _IsTrimEncode,bool _IsXMLSource, bool _IsMovie, bool _IsYouTube,bool _IsDownloads, bool _ISFILESRC, string _Title, int _SourceFileIndex,
+        public JobListDetails(bool _IsTrimEncode,bool _IsXMLSource, 
+            bool _IsMovie, bool _IsYouTube,bool _IsDownloads, 
+            bool _ISFILESRC, string _Title, int _SourceFileIndex,
             int _Autoinssertid, string _ScriptFile,
             int _ScriptType, bool _Is1440p = false, bool _Is4Kp = false, bool _ISMJS = false,
             bool __Is4KAdobe = false, bool __IsShorts = false, int __IsCreateShorts = 0,

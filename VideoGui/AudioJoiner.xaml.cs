@@ -174,6 +174,7 @@ namespace VideoGui
             {
                 msuAudioJoiner.ItemsSource = MediaInfoTimes;
                 RegistryKey key1 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
+                chkDest.IsChecked = key1.GetValueBool("SourceDirectoryMode");
                 string InitFolder = key1.GetValueStr("AudioJoinerDestDir", "c:\\");
                 key1?.Close();
                 txtDestDir.Text = InitFolder;
@@ -240,14 +241,14 @@ namespace VideoGui
                     Canvas.SetLeft(btnSetDetDir, _w - 171);
                     Canvas.SetLeft(btnClose, _w - 133);
                     Canvas.SetLeft(chkDest, _w - 170);
-                    txtDestDir.Width = _w - 413;
+                    txtDestDir.Width = _w - 549;
                     txtsrcdir.Width = _w - 330;
                     var srw = _w - 300;
                     SrcFileNameWidth = srw < 145 ? 145 : srw;
                 }
                 if (HeightChanged && Ready)
                 {
-                    msuAudioJoiner.Height = _h - (347 - 207) - 26;
+                    msuAudioJoiner.Height = _h - 144;
                 }
 
                 if (HeightChanged || WidthChanged && Ready)
@@ -325,8 +326,8 @@ namespace VideoGui
         {
             try
             {
-                string RegKey = chkDest.IsChecked.Value ? "FilteredDirectory" : "AudioJoinerSourceDir";
-            
+                string RegKey = chkDest.IsChecked.Value ? "TrimmedDirectory" : "AudioJoinerSourceDir";
+
                 RegistryKey key1 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
                 string InitFolder = key1.GetValueStr(RegKey, "c:\\");
                 key1?.Close();
@@ -390,6 +391,10 @@ namespace VideoGui
                         else
                         {
                             Dest = Path.Combine(DestFolderName, SrcFolderName);
+                            if (!Directory.Exists(Dest))
+                            {
+                                Directory.CreateDirectory(Dest);
+                            }
                         }
 
                     }
@@ -434,19 +439,85 @@ namespace VideoGui
             }
         }
 
+        private async Task<bool> ThreadRenameProc()
+        {
+            bool res = false;
 
+            try
+            {
+                Dispatcher.Invoke(new Action(() =>
+                {
+                    MaxFile = 0;
+                    foreach (var f in MediaInfoTimes)
+                    {
+                        while (MaxFile >= 4)
+                        {
+                            Task.Delay(100);
+                            System.Windows.Forms.Application.DoEvents();
+                            List<Joiner> TAudioJoiners = new List<Joiner>();
+                            TAudioJoiners.AddRange(AudioJoiners);
+                            foreach (var jn in TAudioJoiners)
+                            { 
+                                Task.Delay(200);
+                                System.Windows.Forms.Application.DoEvents();
+                                if (jn.ProcessStarted)
+                                {
+                                    string x = "avidemux_cli";
+                                    System.Windows.Forms.Application.DoEvents();
+                                    Process[] psa = Process.GetProcessesByName(x);
+                                    if (psa.Count() > 4) continue;
+                                    if (jn.process.HasExited && jn.ProcessEnded)
+                                    {
+                                        MaxFile--;
+                                    }
+                                }
+                            }
+                        }
+                        MaxFile++;
+                        var NewFileName = txtDestDir.Text + "\\" + Path.GetFileNameWithoutExtension(f.FileName) + ".mp4";
+                        AudioJoiners.Add(new (f.FileName, NewFileName, DoOnStart, DoOnProgress, DoOnStop, DoOnAviDemuxStart, DoOnAviDemuxEnd));// (mwx.FileName, mwx.FileName);
+                    }
+
+                }));
+                return res;
+            }
+            catch (Exception ex)
+            {
+
+                if (ex.Message.Contains("Collection was modified; enumeration operation may not execute"))
+                {
+                    Task.Run(async () => ThreadRenameProc());
+                }
+                else
+                {
+                    ex.LogWrite($"ThreadRenameProc {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
+                }
+                return res;
+            }
+        }
+           
+        
 
         private void btnRename_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                MaxFile = 0;
+                Task.Run(async () => ThreadRenameProc());
+                return;
+                MaxFile = 0; 
                 foreach (var f in MediaInfoTimes)
                 {
                     while (MaxFile >= 4)
                     {
                         Thread.Sleep(250);
                         System.Windows.Forms.Application.DoEvents();
+                        foreach (var jn in AudioJoiners)
+                        {
+                            if (jn.process.HasExited && jn.ProcessEnded)
+                            {
+                                MaxFile--;
+                            }
+                        }
                     }
                     MaxFile++;
                     var NewFileName = txtDestDir.Text + "\\" + Path.GetFileNameWithoutExtension(f.FileName) + ".mp4";
@@ -509,7 +580,6 @@ namespace VideoGui
                         Thread.Sleep(500);
                         AudioJoiners[i].Dispose();
                         AudioJoiners.RemoveAt(i);
-                        MaxFile--;
                     }
                 }
             }
@@ -517,36 +587,51 @@ namespace VideoGui
 
         private void DoOnAviDemuxStart(string SourceFileName)
         {
-            MaxFile++;
-            lock (thisLock)
+            try
             {
-
-                for (int i = 0; i < MediaInfoTimes.Count; i++)
+                MaxFile++;
+                lock (thisLock)
                 {
-                    if (MediaInfoTimes[i].FileName == SourceFileName)
-                    {
-                        MediaInfoTimes[i].Status = $"Script Starting";
 
-                        break;
+                    for (int i = 0; i < MediaInfoTimes.Count; i++)
+                    {
+                        if (MediaInfoTimes[i].FileName == SourceFileName)
+                        {
+                            MediaInfoTimes[i].Status = $"Script Starting";
+
+                            break;
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite($"DoOnAviDemuxStart {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
             }
         }
 
         private void DoOnStop(string SourceFileName)
         {
-            lock (thisLock)
+            try
             {
-                for (int i = 0; i < MediaInfoTimes.Count; i++)
+                lock (thisLock)
                 {
-                    if (MediaInfoTimes[i].FileName == SourceFileName)
+                    for (int i = 0; i < MediaInfoTimes.Count; i++)
                     {
-                        MediaInfoTimes[i].Status = $"Processed";
+                        if (MediaInfoTimes[i].FileName == SourceFileName)
+                        {
+                            MediaInfoTimes[i].Status = $"Processed";
 
-                        break;
+                            break;
+                        }
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                ex.LogWrite($"DoOnStop {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
+            }
+
         }
 
         private void DoOnProgress(string Progress, string SourceFileName)
@@ -593,6 +678,20 @@ namespace VideoGui
             catch (Exception ex)
             {
                 ex.LogWrite($"btnSelectJoin_Click {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
+            }
+        }
+
+        private void chkDest_LostFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                RegistryKey key1 = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
+                key1.SetValue("SourceDirectoryMode", chkDest.IsChecked.Value);
+                key1?.Close();
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite($"chkDest_LostFocus {MethodBase.GetCurrentMethod()?.Name} {ex.Message} {this}");
             }
         }
 

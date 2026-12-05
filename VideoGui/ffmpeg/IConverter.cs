@@ -41,8 +41,8 @@ namespace VideoGui.ffmpeg
         IConverter SetVideoBitrate(string Minibitrate, string Maxbitrate, string Buffersize, VideoCodec Outputcodec, bool IsComplex, bool ComplexMode, bool IsCopy = false);
         IConverter SetVideoSyncMethod(VideoSyncMethod method);
         IConverter SetFrameRate(double frameRate);
-        IConverter UseHardwareAcceleration(HardwareAccelerator hardwareAccelerator, VideoCodec decoder, VideoCodec encoder, int device = 0, int tune = 11);
-        IConverter UseHardwareAcceleration(string hardwareAccelerator, string decoder, string encoder, int device = 0, int tune = 11);
+        IConverter UseHardwareAcceleration(HardwareAccelerator hardwareAccelerator, VideoCodec decoder, VideoCodec encoder, int device = 0, int tune = 11, bool IsMuxed =false);
+        IConverter UseHardwareAcceleration(string hardwareAccelerator, string decoder, string encoder, int device = 0, int tune = 11,bool IsMuxed = false);
         IConverter UseMultiThread(bool multiThread);
         IConverter SetOutput(string outputPath, bool IsTwitchStream = false);
 
@@ -56,7 +56,7 @@ namespace VideoGui.ffmpeg
         IConverter SetOutputTime(TimeSpan? time);
         IConverter UseShortest(bool useShortest);
         IConverter SetDefaultPath(string path);
-
+        IConverter SetInputFrameRate(double _frameRate);
         IConverter SetMuxing(bool IsMuxed, string MuxData);
 
         IConverter SetMultiModeFile(string filename);
@@ -65,6 +65,7 @@ namespace VideoGui.ffmpeg
 
         Task<IConversionResult> Start();
         Task<bool> ProbeFile(string filename, bool is1440p);
+        public (int, double) GetDetected();
         /// <returns>IConversion object</returns>
         //public Snippets FromSnippet = new Snippets()
         //IConverter event ConverterProbDataEventHandler OnProbeData;

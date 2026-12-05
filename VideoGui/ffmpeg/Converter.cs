@@ -48,7 +48,8 @@ namespace VideoGui.ffmpeg
         private bool _IsProbe = false, _IsComplex = false, _IsConcat = false, IsMuxed = false;
         private string ComplexBitRate = string.Empty, MuxData = "";
         public bool _Is1440p;
-        public int mtscnt = 0, av1Preset = 6, av1crf = 28;
+        public double detected_fps = 25.0;
+        public int mtscnt = 0, av1Preset = 6, av1crf = 28, detected_frames = 0;
         private TimeSpan startime = TimeSpan.Zero;
         private Command cmd = null;
         CancellationTokenSource cancellation = new CancellationTokenSource();
@@ -62,7 +63,9 @@ namespace VideoGui.ffmpeg
         private string _source, _src = "", _dest = "";
         private bool SendProbEvents = false;
         private int ProcessID = -1;
-        double totalseconds = -1;
+        
+        public double InputFrameRate = 0.0;
+        public double totalseconds = -1;
         private List<string> DestinationFiles = new List<string>();
         string MutliModeFileName = "";
 
@@ -159,6 +162,15 @@ namespace VideoGui.ffmpeg
                             {
                                 builder.Add(source.Replace("\"", ""));
                             }
+
+                            if (IsMuxed)
+                            {
+                                builder.Add($"-i");
+                                if (MuxData is not null)
+                                {
+                                    builder.Add(MuxData.Replace("\"", ""));
+                                }
+                            }
                         }
                         _source = source;
                     }
@@ -167,7 +179,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetInputs {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -223,6 +235,34 @@ namespace VideoGui.ffmpeg
                 }
                 if (args.Contains("out#0/null"))
                 {
+                    var lastStr = ProbeResults[ProbeResults.Count() - 2];
+                    if (lastStr is string && lastStr.Contains("frame="))
+                    {
+                        lastStr = lastStr.Replace("frame=", "");
+                        string frm = lastStr.Split(' ').ToList().FirstOrDefault();
+                        if (frm != "")
+                        {
+                            numberframes = frm.ToInt(0);
+                            detected_frames = numberframes;
+                        }
+                    }
+
+                    foreach (var prs in ProbeResults.Where(s=>s.ToLower().ContainsAll(["stream","video"])))
+                    {
+                        var pr = prs.Split(',').ToList();
+                        foreach (var r in pr.Where(s => s.ToLower().Contains("fps")))
+                        {
+                            var fpps = r.Trim().Split(' ').ToList().FirstOrDefault();
+                            if (fpps != "")
+                            {
+                                detected_fps = fpps.ToDouble(25);
+                            }
+                        }
+
+                        break;
+                    }
+                
+
                     cancellation.CancelAfter(TimeSpan.FromMilliseconds(200));
                     return Task.CompletedTask;
                 }
@@ -232,7 +272,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"ErrorHandler {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return Task.CompletedTask;
             }
         }
@@ -245,7 +285,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"DataHandler {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return Task.CompletedTask;
             }
         }
@@ -284,7 +324,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetParameters {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -312,7 +352,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetStreamsPreInputs {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -326,7 +366,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"AddTotalFrames {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -340,7 +380,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetSourceIndex {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -355,7 +395,23 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetOverlay {MethodBase.GetCurrentMethod().Name} {ex.Message}");
+                return null;
+            }
+        }
+
+        public IConverter SetInputFrameRate(double _frameRate)
+        {
+            try
+            {
+                InputFrameRate = _frameRate;
+                _parameters.Add(($"-r {_frameRate}", true));
+                return this;
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite($"SetInputFrameRate {MethodBase.GetCurrentMethod().Name} {ex.Message}");
+
                 return null;
             }
         }
@@ -370,7 +426,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetMuxing {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
 
@@ -384,7 +440,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetMultiModeFile {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -397,7 +453,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetTotalTime {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -415,7 +471,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetOutputFilename {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return "";
             }
         }
@@ -423,6 +479,11 @@ namespace VideoGui.ffmpeg
         bool ProcessRunning = false;
         int InternalProcessId = -1;
 
+
+        public (int,double) GetDetected()
+        {
+            return (detected_frames, detected_fps);
+        }
         public async Task<bool> ProbeFile(string filename, bool is1440p)
         {
             try
@@ -481,7 +542,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"ProbeFile {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return false;
             }
         }
@@ -515,7 +576,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SortCutlist {MethodBase.GetCurrentMethod().Name} {ex.Message}");
             }
         }
 
@@ -548,7 +609,7 @@ namespace VideoGui.ffmpeg
                 _parameterAsstring = "";
                 errn = 4;
                 bool vcopy = false, acopy = false, onseek = false;
-                if (!IsMuxed)
+                if (true)
                 {
 
                     List<string> args2x = new List<string>();
@@ -627,11 +688,13 @@ namespace VideoGui.ffmpeg
                     ProbeData.Clear();
                     errn = 7;
                     string accmode = "";
+                    bool Is1440p = false;
                     foreach (IStream stream in _streams)
                     {
                         if (stream is VideoStream vss)
                         {
                             vcopy = stream.IsCopy;
+                            Is1440p = vss._size is string sizestr && sizestr.Contains(":1440");
                         }
                         if (stream is AudioStream ass)
                         {
@@ -698,8 +761,8 @@ namespace VideoGui.ffmpeg
                     _dest = DestFileName;
                 }
 
-                  
-               
+
+
 
                 await foreach (var commandEvent in cmd.ListenAsync())
                 {
@@ -722,14 +785,14 @@ namespace VideoGui.ffmpeg
                         case StandardOutputCommandEvent OutputEvent:
                             {
                                 errn = 10;
-                                ProbeData.Add(OutputEvent.Text);
+                                ProbeData.Insert(0, OutputEvent.Text);
                                 break;
                             }
                         case StandardErrorCommandEvent ErrorEvent:
                             {
                                 errn = 11;
                                 string data = ErrorEvent.Text;
-                                ProbeData.Add(data);
+                                ProbeData.Insert(0, data);
 
                                 if (data.ContainsAll(new string[] { "NUMBER_OF_FRAMES" }))
                                 {
@@ -921,6 +984,11 @@ namespace VideoGui.ffmpeg
                             }
                         case ExitedCommandEvent ExitEvent:
                             {
+                                if (_Is1440p)
+                                {
+                                    System.IO.File.WriteAllLines(@"c:\videogui\"
+                                     + Path.GetFileNameWithoutExtension(_dest) + "output.log", ProbeData);
+                                }
                                 if (IsLogo && !IsMuxed)
                                 {
                                     OnConverterDataUpdate?.Invoke(this, _dest.Replace("\"", ""), ProcessID, ExitEvent.ExitCode, ProbeData);
@@ -945,7 +1013,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(errn.ToString() + "|" + MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"Start() Error # {errn} {MethodBase.GetCurrentMethod().Name} {ex.Message}");
 
 
                 return new ConversionResult
@@ -974,7 +1042,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetEncryptedString {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return "";
             }
             return "";
@@ -1205,7 +1273,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite($"{this} {MethodBase.GetCurrentMethod().Name}");
+                ex.LogWrite($"AddLogo {MethodBase.GetCurrentMethod().Name} {ex.Message}");
             }
         }
 
@@ -1227,7 +1295,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetUserDefinedParameters {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -1235,11 +1303,25 @@ namespace VideoGui.ffmpeg
         {
             try
             {
+
+
                 if ((_IsProbe) || (_IsComplex))
                 {
                     return null;
                 }
                 var builder = new List<string>();
+                if (IsMuxed)
+                {
+                    builder.Add($"-map");
+                    builder.Add("0:v:0");
+                    builder.Add($"-map");
+                    builder.Add("1:a:0");
+                    foreach (var res in builder)
+                    {
+                        _parameterAsstring += _parameterAsstring == "" ? res : " " + res;
+                    }
+                    return builder;
+                }
                 foreach (IStream stream in _streams)
                 {
                     if (_hasInputBuilder) // If we have an input builder we always want to map the first video stream as it will be created by our input builder
@@ -1277,7 +1359,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetMap {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -1323,7 +1405,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetFilters {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
 
@@ -1428,7 +1510,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"GetStreamsPostInputs {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return null;
             }
         }
@@ -1442,7 +1524,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetPreset {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1462,7 +1544,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetVideoSyncMethod {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
 
@@ -1477,7 +1559,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"AddParameter {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1497,12 +1579,12 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"AddStream {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
-        public IConverter SetVideoBitrate(string Minibitrate, 
-          string Maxbitrate, string Buffersize, VideoCodec Outputcodec, 
+        public IConverter SetVideoBitrate(string Minibitrate,
+          string Maxbitrate, string Buffersize, VideoCodec Outputcodec,
           bool IsComplex, bool ComplexMode, bool IsCopy = false)
         {
             try
@@ -1530,7 +1612,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetVideoBitrate {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1544,7 +1626,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetFrameRate {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1566,7 +1648,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetSeek {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1583,7 +1665,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetInputTime {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1605,7 +1687,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetOutputTime {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1623,7 +1705,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"UseTextStream {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1637,7 +1719,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"UseMultiThread {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1652,23 +1734,24 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetAV1Params {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
-        public IConverter UseHardwareAcceleration(HardwareAccelerator hardwareAccelerator, VideoCodec decoder, VideoCodec encoder, int device = 0,int tune=11)
+        public IConverter UseHardwareAcceleration(HardwareAccelerator hardwareAccelerator, VideoCodec decoder, VideoCodec encoder, int device = 0, int tune = 11, bool IsMuxed = false)
         {
-            return UseHardwareAcceleration($"{hardwareAccelerator}", decoder.ToString(), encoder.ToString(), device, tune);
+            return UseHardwareAcceleration($"{hardwareAccelerator}",
+                decoder.ToString(), encoder.ToString(), device, tune, IsMuxed);
         }
-        public IConverter UseHardwareAcceleration(string hardwareAccelerator, string decoder, 
-              string encoder, int device = 0,int tune=11)
+        public IConverter UseHardwareAcceleration(string hardwareAccelerator, string decoder,
+              string encoder, int device = 0, int tune = 11, bool IsMuxed = false)
         {
             try
             {
                 if (decoder == "d3d11va") return this;
-                _parameters.Add(($"-hwaccel {hardwareAccelerator}", true));
+                if (!IsMuxed) _parameters.Add(($"-hwaccel {hardwareAccelerator}", true));
 
-                if (hardwareAccelerator == HardwareAccelerator.d3d11va.ToString())
+                if (!IsMuxed && hardwareAccelerator == HardwareAccelerator.d3d11va.ToString())
                 {
                     _parameters.Add(($"-hwaccel_output_format d3d11", true));
                 }
@@ -1680,19 +1763,19 @@ namespace VideoGui.ffmpeg
                 }
                 else
                 {
-                   /* if (hardwareAccelerator == "amf")
+                    if (hardwareAccelerator.ToLower() != HardwareAccelerator.vulkan.ToString())
                     {
-                        _parameters.Add(($"-c:v {decoder}_amf", true));
+                        _parameters.Add(($"-c:v {decoder}", true));
                     }
-                    else */
-                    _parameters.Add(($"-c:v {decoder}", true));
                 }
                 ComplexEncoder = $"-c:v {encoder?.ToString()}";
 
                 if (encoder?.ToString() != "svt_av1")
                 {
+
                     _parameters.Add(($"-c:v {encoder?.ToString()}", false));
-                    if (encoder.ToUpper().Contains("AMF"))
+
+                    if (encoder.ToUpper().Contains("AMF") && !IsMuxed)
                     {
                         _parameters.Add(($"-rc vbr_latency", false));
                     }
@@ -1719,7 +1802,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"UseHardwareAcceleration Internal {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1733,7 +1816,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetCutList {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1753,7 +1836,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetConcat {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1780,7 +1863,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetOutput {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1794,7 +1877,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetAudioBitrate {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1809,7 +1892,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetVSync {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1832,7 +1915,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"UseShortest {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
         }
@@ -1846,7 +1929,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"SetDefaultPath {MethodBase.GetCurrentMethod().Name} {ex.Message}");
                 return this;
             }
 
@@ -1875,7 +1958,7 @@ namespace VideoGui.ffmpeg
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"Dispose {MethodBase.GetCurrentMethod().Name} {ex.Message}");
             }
         }
     }

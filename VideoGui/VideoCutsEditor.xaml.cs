@@ -90,7 +90,9 @@ namespace VideoGui
             try
             {
                 RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
-                string Root = key.GetValueStr("CutSourceDirectory", "c:\\");
+
+                string RegKey = !tbSource.IsChecked.Value ? "XMLSource" : "CutSourceDirectory";
+                string Root = key.GetValueStr(RegKey, "c:\\");
                 key?.Close();
 
 
@@ -208,9 +210,10 @@ namespace VideoGui
                     cnvControls.Visibility = Visibility.Hidden;
                     var fld = new OpenFileDialog();
                     fld.Filter = "xml|*.xml";
-                    // fld.DefaultExt = "*.xml";
-                    // fld.DefaultDirectory = Root;
-                    //fld.Multiselect = false;
+                    fld.DefaultExt = "*.xml";
+                    fld.InitialDirectory = Root;
+                    fld.DefaultDirectory = Root;
+                    fld.Multiselect = false;
                     fld.Title = "Select Final Pro XML Source";
                     var fd = fld.ShowDialog();
                     if ((fd != null) && (fd.Value == true))
@@ -591,8 +594,26 @@ namespace VideoGui
             Width += 15;
             Height += 58;
             RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
+
+            bool IsXMLMode = key.GetValueBool("IsXMLSourceMode");
+
+
             string Root = key.GetValueStr("AdobeDestinationDir", "c:\\");
             key?.Close();
+
+            tbSource.IsChecked = !IsXMLMode;
+            lblSourceInfo.Content = (tbSource.IsChecked.Value) ? "Source Directory" : "Source File";
+            cnvControls.Visibility = (tbSource.IsChecked.Value) ? Visibility.Visible : Visibility.Hidden;
+            if (tbSource.IsChecked.Value)
+            {
+                brdControls1.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                brdControls1.Visibility = Visibility.Hidden;
+            }
+           
+
             txxtEditDirectory.Text = Root;
             LocationChanger.Interval = TimeSpan.FromMilliseconds(10);
             LocationChanger.Tick += LocationChanger_Tick;
@@ -906,7 +927,9 @@ namespace VideoGui
                 {
                     brdControls1.Visibility = Visibility.Hidden;
                 }
-
+                RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
+                key.SetValue("IsXMLSourceMode", !tbSource.IsChecked.Value);
+                key.Close();
                 Width++;
                 Width--;
 

@@ -18,9 +18,9 @@ namespace VideoGui
         CancellationTokenSource cancellationToken = new CancellationTokenSource();
         List<string> Data = new List<string>();
         List<string> EData = new List<string>();
-        Process process = new Process();
+        public Process process = new Process();
         public OnStart DoOnStart;
-        bool ProcessStarted = false;
+        public bool ProcessStarted = false, ProcessEnded = false;
         public OnProgress DoOnProgress;
         public OnStop DoOnStop;
         public OnAviDemuxStart DoOnAviDemuxStart;
@@ -62,6 +62,7 @@ namespace VideoGui
                 ProcessStarted = true;
                 process.BeginOutputReadLine();
                 process.WaitForExit();
+                ProcessEnded = true;
                 process.CancelOutputRead();
                 cancellationToken.Cancel();
                 DoOnAviDemuxEnd(SourceFile, DestinationFile, process.ExitCode);

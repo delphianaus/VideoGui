@@ -59,7 +59,7 @@ namespace VideoGui.ffmpeg.Streams.Video
         private string _vtag;
         private int _pass;
         private bool _skipAudio;
-        private string _size;
+        public string _size;
 
 
         public string BuildParameters(bool forPosition)
