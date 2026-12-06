@@ -41,7 +41,7 @@ namespace VideoGui
                 if (ReleaseDate.Value.HasValue)
                 {
                     var cts_Date = ReleaseDate.Value.Value;
-                    cts_Date = cts_Date.AddDays(1);
+                    //cts_Date = cts_Date.AddDays(1);
                     ReleaseDate.Value = cts_Date;
                 }
             }

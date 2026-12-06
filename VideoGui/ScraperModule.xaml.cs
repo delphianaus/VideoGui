@@ -175,7 +175,7 @@ namespace VideoGui
          typeof(GridLength), typeof(ScraperModule),
          new FrameworkPropertyMetadata(GridLength.Auto));
 
-  
+
 
         public GridLength StatusWidthBinding
         {
@@ -1926,7 +1926,7 @@ namespace VideoGui
             }
         }
 
-       
+
 
         private ListBoxBuilder ShortsScheduleDownloadColumnDefinitionsListBuilder()
         {
@@ -2030,6 +2030,8 @@ namespace VideoGui
                     lblUploadingText.Visibility = Visibility.Hidden;
                     lblWaitingtext.Visibility = Visibility.Hidden;
                     msuVideos.BuildColumnCollection = ShortsScheduleDownloadColumnDefinitionsListBuilder;
+                    Width++;
+                    Width--;
                 }
                 if (ScraperType == EventTypes.ShortsSchedule)
                 {
@@ -2037,6 +2039,8 @@ namespace VideoGui
                     lblUploadingText.Visibility = Visibility.Hidden;
                     lblWaitingtext.Visibility = Visibility.Hidden;
                     msuVideos.BuildColumnCollection = ShortsScheduleDownloadColumnDefinitionsListBuilder;
+                    Width++;
+                    Width--;
                 }
                 if (ScraperType == EventTypes.VideoUpload)
                 {
@@ -2046,7 +2050,8 @@ namespace VideoGui
                     lblUploaded.Content = "";
                     lblTotal.Content = "";
                     msuVideos.BuildColumnCollection = ShortsUploaderDownloadColumnDefinitionsListBuilder;
-
+                    Width++;
+                    Width--;
                 }
                 if (ScraperType == EventTypes.ScapeSchedule)
                 {
@@ -2056,7 +2061,8 @@ namespace VideoGui
                     lblUploaded.Content = "";
                     lblTotal.Content = "";
                     msuVideos.BuildColumnCollection = ScrapeShortsDownloadColumnDefinitionsListBuilder;
-
+                    Width++;
+                    Width--;
                     /*lblTotalUploadsText.Content = "Files in DB";
                     lblUploadingText.Content = "Max Scraped";
                     lblUploadedText.Content = "Current Video:";
@@ -2185,7 +2191,7 @@ namespace VideoGui
                             cts.CancelAfter(TimeSpan.FromMilliseconds(500));
                             while (!cts.IsCancellationRequested && !canceltoken.IsCancellationRequested)
                             {
-                            //    System.Windows.Forms.Application.DoEvents();
+                                //    System.Windows.Forms.Application.DoEvents();
                                 await Task.Delay(100);
                             }
                             html = Regex.Unescape(await (sender as WebView2).ExecuteScriptAsync("document.body.innerHTML"));
@@ -4149,9 +4155,9 @@ namespace VideoGui
                         if (ScraperType == EventTypes.ShortsSchedule && directshortsScheduler is null && ReleaseDate.HasValue && ReleaseEndDate.HasValue)
                         {
                             string connectionStr = Invoker.InvokeWithReturn<string>(this, new CustomParams_GetConnectionString());
-                            directshortsScheduler = 
-                                
-                                //new DirectshortsScheduler(Invoker, this);
+                            directshortsScheduler =
+
+                              //new DirectshortsScheduler(Invoker, this);
 
                               new DirectshortsScheduler(() => { Show(); },
                                DoOnScheduleComplete, listSchedules,
@@ -4524,11 +4530,17 @@ namespace VideoGui
         {
             try
             {
+
+                Width--;
+                Width++;
+                System.Windows.Forms.Application.DoEvents();
                 Dispatcher.Invoke(() =>
                 {
+
+
                     Thread.Sleep(200);
                     bool fnd = false;
-                    LastSchedule= dateTime;
+                    LastSchedule = dateTime;
                     int r = directshortsScheduler.ScheduleNumber;
                     string t = $"{title.Replace("\n", "").Replace("\r", "").Trim()}  {r} {dateTime}";
                     foreach (ScraperData sd in scrapeDataList.Where(sd => sd.VideoId == id))
@@ -4539,11 +4551,11 @@ namespace VideoGui
 
                     if (!fnd)
                     {
-                        scrapeDataList.Insert(0, new ScraperData(t,id));
+                        scrapeDataList.Insert(0, new ScraperData(t, id));
                     }
                     lblLastNode.Content = $"{r} Scheduled";
                     //StatusBar.ApplyMargin();
-                   
+
                     var nextSchedule = dateTime.AddMinutes(directshortsScheduler.LastGap);
                     Nullable<TimeSpan> st = LoadTime("ScheduleTimeStart");
                     Nullable<TimeSpan> et = LoadTime("ScheduleTimeEnd");
@@ -4559,7 +4571,7 @@ namespace VideoGui
                     else
                     {
                         HasCompleted = true;
-                        DateTime nextsch = nextSchedule.Date.AddDays(0);
+                        DateTime nextsch = nextSchedule.Date.AddDays(1);
 
                         var stdef = LoadTime("ScheduleTimeStart_Default");
                         if (stdef.HasValue)
@@ -5380,7 +5392,7 @@ namespace VideoGui
 
                         if (!scrapeDataList.Where(s => s.IsDeletionHeader).Any())
                         {
-                            scrapeDataList.Insert(0, new ScraperData($"{files_deleted} Deleted",true));
+                            scrapeDataList.Insert(0, new ScraperData($"{files_deleted} Deleted", true));
                         }
                         else
                         {
@@ -5397,8 +5409,8 @@ namespace VideoGui
                             }
                             if (!fnd)
                             {
-                                scrapeDataList.Insert(0, new 
-                                    ScraperData($"{files_deleted.Replace(".mp4","")} Deleted", true));
+                                scrapeDataList.Insert(0, new
+                                    ScraperData($"{files_deleted.Replace(".mp4", "")} Deleted", true));
                             }
                         }
                         files_deleted = "";
@@ -5783,7 +5795,7 @@ namespace VideoGui
                 {
                     foreach (ScraperData sd in scrapeDataList.Where(d => d.VideoId == IntId))
                     {
-                        sd.Filename = filename.Replace(".mp4","");
+                        sd.Filename = filename.Replace(".mp4", "");
                     }
                     recsNoFile = (scrapeDataList.Where(sd => sd.Filename == "")).Count();
                 }

@@ -144,7 +144,7 @@
             </Border>
             <MSU:MultiListbox x:Name="msuComplexSchedules" Header="Complex Schedules" IsDarkMode="True"
                           Width="913" ItemHeight="15" Canvas.Top="2" FontSize="13" d:Background="Gray"
-                          Margin="0,177,0,0" Height="199" VerticalAlignment="Top" 
+                          Margin="0,177,0,0" Height="199" VerticalAlignment="Top" BorderBrush="CadetBlue"
                          HorizontalAlignment="Left" >
                 <MSU:MultiListbox.ColumnDefinitions>
                     <MSU:MultiListboxColumnDefinition DataField="Id" Width="0" ComponentType="TextBlock"/>

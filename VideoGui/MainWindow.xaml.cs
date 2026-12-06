@@ -1603,71 +1603,46 @@ namespace VideoGui
                     Nullable<DateTime> dt = LoadDate("ScheduleDate");
                     Nullable<TimeSpan> st = LoadTime("ScheduleTimeStart");
                     Nullable<TimeSpan> et = LoadTime("ScheduleTimeEnd");
-                    Nullable<DateTime> gapdata = LoadDate("NextValidGap");
-                    var s = LoadString("maxr");
 
-                    if (et.HasValue && st.HasValue)
+                    dt = dt?.AtTime(st);
+                    if (dt?.TimeOfDay > new TimeSpan(20, 0, 0))
                     {
-                        TimeSpan ts = new TimeSpan(0, 0, 0);
-                        if (st.Value == ts && et.Value == ts)
-                        {
-                            st = new TimeSpan(11, 0, 0);
-                            et = new TimeSpan(20, 0, 0);
-                            SaveTime(st.Value, "ScheduleTimeStart");
-                            SaveTime(et.Value, "ScheduleTimeEnd");
-                        }
+                        dt = LoadDate("ScheduleDate");
+                        dt?.AddHours(11);
+                        dt?.AddDays(1);
+                        manualScheduler.ReleaseDate.Value = dt;
                     }
-                    var test = LoadString("TestMode");
-                    bool IsTest = (test == "True") ? true : false;
-                    string pp = (s is string str) ? str : "";
-                    DateTime r = new DateTime(1, 1, 1);
-                    if (dt.HasValue && st.HasValue && et.HasValue && pp != "")
+                    else
                     {
-                        if (dt.Value.Year < 1900)
+                        //Nullable<TimeSpan> Gap = LoadTime("NextValidGap");
+                        //dt?.AddMinutes(((double)Gap?.TotalMinutes*60));
+                        if (dt?.TimeOfDay > new TimeSpan(20, 0, 0))
                         {
-                            int yrdiff = DateTime.Now.Year - dt.Value.Year;
-                            dt = dt.Value.AddYears(yrdiff);
-                        }
-                        Nullable<DateTime> LastSchedule = LoadDate("LAST_SUCCESSFULL_SCHEDULE");
-                        if (LastSchedule.HasValue && gapdata.HasValue)
-                        {
-                            if (dt.Value.Date != LastSchedule.Value.Date)
-                            {
-                                DateTime LS = LastSchedule.Value;
-                                TimeSpan tss = new TimeSpan(20, 0, 0);
-                                var LLS = LS.AddMinutes(gapdata.Value.TimeOfDay.Minutes);
-                                if (LLS.TimeOfDay < tss)
-                                {
-                                    manualScheduler.ReleaseDate.Value = LastSchedule.Value.Date;
-                                }
-                            }
+                            dt = LoadDate("ScheduleDate");
+                            dt?.AddHours(11);
+                            dt?.AddDays(1);
+                            manualScheduler.ReleaseDate.Value = dt;
                         }
                         else
                         {
-                            
-                            if (dt.Value.TimeOfDay == TimeSpan.Zero)
-                            {
-                                DateTime rr = dt.Value.Date.AddDays(1);
-                                var newdate = rr.AtTime(st.Value);
-                                manualScheduler.ReleaseDate.Value = newdate.Date;
-                                r = newdate;
-                            }    
-                            else manualScheduler.ReleaseDate.Value = dt.Value.Date;
-
-
+                            dt = LoadDate("ScheduleDate");
+                            dt = dt?.AtTime(st);
+                            manualScheduler.ReleaseDate.Value = dt;
                         }
-
-                        
-                        
-                        
-                        manualScheduler.txtMaxSchedules.Text = pp;
-                       
-                        manualScheduler.ReleaseTimeStart.Value = r.AtTime(st);
-                        manualScheduler.ReleaseTimeEnd.Value = r.AtTime(et);
-                        manualScheduler.chkSchedule.IsChecked = IsTest;
-
-
                     }
+
+
+
+
+
+                    manualScheduler.txtMaxSchedules.Text = "100";
+
+                    manualScheduler.ReleaseTimeStart.Value = dt;
+                    manualScheduler.ReleaseTimeEnd.Value = dt?.AtTime(et);
+                    manualScheduler.chkSchedule.IsChecked = false;
+
+
+
                 }
                 else if (tld is CustomParams_SaveSchedule cpSaveSchedule)
                 {
@@ -4025,7 +4000,7 @@ namespace VideoGui
         string _LastPTTitle = "";
         string _LastPTDesc = "";
 
-        private TResult scraperModule_Handler<TResult>(object tld, 
+        private TResult scraperModule_Handler<TResult>(object tld,
             ScraperModule scraperModule)
         {
             try
@@ -4036,7 +4011,7 @@ namespace VideoGui
                 {
                     if (scraperModule.directshortsScheduler is not null)
                     {
-                        
+
                         scraperModule.directshortsScheduler.DoOnFinishSchedulesComplete = scraperModule.DoOnScheduleComplete;
                         scraperModule.directshortsScheduler.ScheduleList = scraperModule.listSchedules;
                     }
@@ -5873,7 +5848,7 @@ namespace VideoGui
                 });
 
                 string assql = "Update DRAFTSHORTS SET FILENAME = @FN WHERE ID = @ID";
-                for(int ii = 0; ii < DraftShortsList.Count()-1; ii++)
+                for (int ii = 0; ii < DraftShortsList.Count() - 1; ii++)
                 {
                     if (DraftShortsList[ii].HasExt)
                     {
@@ -6095,11 +6070,11 @@ namespace VideoGui
 
         public void AddRecord(bool IsXMLSource, bool ISFILESRC, bool IsElapsed,
             bool Is720P, bool IsMovie, bool IsYouTube, bool IsShorts,
-            int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode, 
+            int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode,
             bool IsDeleteMonitored, bool IsPersistantSource,
-           bool IsAdobe, string textstart, string textduration, 
+           bool IsAdobe, string textstart, string textduration,
            string sourcedirectory, string destFilename,
-           Nullable<DateTime> twitchschedule = null, 
+           Nullable<DateTime> twitchschedule = null,
            string RTMP = "", bool IsTwitchStream = false,
            bool ismuxed = false, string muxdata = "")
         {
@@ -6150,14 +6125,6 @@ namespace VideoGui
                             jp.IsPersistentJob, jp.IsMuxed, jp.MuxData);
                         jp.Id = (iddx != -1) ? iddx.ToString() : jp.Id;
                         string Title = Path.GetFileName(destFilename);
-                        int ScriptType = 0;
-                        if (Is720P) ScriptType = 2;
-                        if (IsShorts) ScriptType = 0;
-                        if (IsCreateShorts != -1) ScriptType = 4;
-                        if (IsTwitchStream) ScriptType = 5;
-                        if (ISFILESRC) ScriptType = 7;
-                        if (ismuxed) ScriptType = 6;
-                        if (IsTrimEncode) ScriptType = 8;
 
                         TimeSpan Final = TimeSpan.Zero;
                         if (!IsElapsed)
@@ -6172,14 +6139,15 @@ namespace VideoGui
                             else Final = textduration.FromStrToTimeSpan();
                         }
                         else Final = textduration.FromStrToTimeSpan();
-                        if (IsCutEncode) ScriptType = 1;
-                        string CutFrames = ((textstart != "") || (textduration != "")) ? $"|{textstart}|{Final.ToFFmpeg()}|time" : "";
-                        string ScriptFile = $"true|{destFilename}|{sourcedirectory}|*.mp4{CutFrames}";
-                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode, IsXMLSource, IsMovie, IsYouTube, false, ISFILESRC, Title, SourceIndex++,
-                            iddx, ScriptFile,
-                            ScriptType, false, true,
+
+                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode,
+                            IsXMLSource, IsMovie, IsYouTube, false,
+                            ISFILESRC, Title,
+                            iddx, false, true,
                             IsPersistantSource, IsAdobe, IsShorts,
-                            IsCreateShorts, "", ismuxed, muxdata);
+                            IsCreateShorts, destFilename, ismuxed, muxdata,
+                            IsTwitchStream, true,
+                            textstart, textduration, "time");
                         if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
                         {
                             if (RTMP != "" && twitchschedule.HasValue && IsTwitchStream)
@@ -6211,16 +6179,21 @@ namespace VideoGui
                     }
                     else Final = textduration.FromStrToTimeSpan();
                     int idx = -1;
-                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode, IsXMLSource, IsMovie, IsYouTube, ISFILESRC, destFilename,
-                        textstart.FromStrToTimeSpan(), Final, Is720P, IsShorts, IsCreateShorts, IsTrimEncode,
-                        IsCutEncode, IsDeleteMonitored, IsPersistantSource, twitchschedule, RTMP,
+                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode, IsXMLSource,
+                        IsMovie, IsYouTube, ISFILESRC, destFilename,
+                        textstart.FromStrToTimeSpan(), Final, Is720P, IsShorts,
+                        IsCreateShorts, IsTrimEncode,
+                        IsCutEncode, IsDeleteMonitored,
+                        IsPersistantSource, twitchschedule, RTMP,
                         IsTwitchStream, ismuxed, muxdata);
                     if (idx != -1)
                     {
 
                         ComplexJobList cjl = new ComplexJobList(IsXMLSource, ISFILESRC, sourcedirectory, destFilename,
-                            textstart.FromStrToTimeSpan(), Final, Is720P, IsMovie, IsYouTube, IsShorts, IsCreateShorts,
-                            IsTrimEncode, IsCutEncode, IsDeleteMonitored, IsPersistantSource, idx, ismuxed, muxdata, false);
+                            textstart.FromStrToTimeSpan(), Final, Is720P, IsMovie,
+                            IsYouTube, IsShorts, IsCreateShorts,
+                            IsTrimEncode, IsCutEncode, IsDeleteMonitored,
+                            IsPersistantSource, idx, ismuxed, muxdata, false);
                         if (RTMP != "" && twitchschedule.HasValue)
                         {
                             cjl.RTMP = RTMP;
@@ -6230,21 +6203,14 @@ namespace VideoGui
                         cjl.IsTwitchStream = IsTwitchStream;
                         ComplexProcessingJobList.Add(cjl);
                         string TitleStr = Path.GetFileName(destFilename);
-                        int ScriptType = 0;
-                        if (Is720P) ScriptType = 2;
-                        if (IsShorts) ScriptType = 0;
-                        if (IsCreateShorts != -1) ScriptType = 4;
-                        if (IsCutEncode) ScriptType = 1;
-                        if (IsTrimEncode) ScriptType = 3;
-                        if (IsTwitchStream) ScriptType = 5;
-                        if (ISFILESRC) ScriptType = 7;
-                        string CutFrames = ((textstart != "") && (textduration != "")) ? $"|{textstart}|{Final.ToFFmpeg()}|time" : "";
-                        string ScriptFile = $"true|{destFilename}|{sourcedirectory}|*.mp4{CutFrames}";
-                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode, IsXMLSource, IsMovie, IsYouTube, false,
+
+                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode,
+                            IsXMLSource, IsMovie, IsYouTube, false,
                             ISFILESRC, TitleStr, SourceIndex++,
-                            idx, ScriptFile, ScriptType,
                             false, true,
-                            IsPersistantSource, IsAdobe, IsShorts, IsCreateShorts, "", ismuxed, muxdata);
+                            IsPersistantSource, IsAdobe,
+                            IsShorts, IsCreateShorts, "", ismuxed,
+                            muxdata, IsTwitchStream, true, textduration, textduration, "time");
                         if (ismuxed)
                         {
                             InMemoryJob.Title = InMemoryJob.MultiFile;
@@ -7134,13 +7100,13 @@ namespace VideoGui
                 ErrorDirectory = key.GetValueStr("ErrorDirectory");
                 ErrorDirectory.CreatePathIfNotExists();
                 totaltasks = key.GetValueInt("maxthreads", 10);
-                double MaxWeights = key.GetValueDouble("MaxWeight", 40), MaxWeight = 0 ;
+                double MaxWeights = key.GetValueDouble("MaxWeight", 40), MaxWeight = 0;
                 total1440ptasks = key.GetValueInt("max1440pthreads", 1);
                 total4kTasks = key.GetValueInt("max4Kthreads", 3);// 1 for laptop. 2 for desktop
                 key?.Close();
                 LineNum = 2;
                 DateTime LastSeen = DateTime.Now;
-               
+
 
                 List<JobListDetails> NewProcessingList = new();
                 List<JobListDetails> NewProcessingListTemp = new();
@@ -7205,7 +7171,7 @@ namespace VideoGui
                                 Job.Is4K = false;
                                 Job.IsMulti = false;
                                 Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
-                               
+
 
                             }
                             bool found = false;
@@ -7229,7 +7195,7 @@ namespace VideoGui
                                 {
                                     MaxWeights = key2.GetValueDouble("MaxWeight", 40);
                                 }
-                              
+
                                 // 8 720p threads. thread weight = 0.3
                                 // 6 1080p threads. thread weight = 0.51
                                 // 5 1440p threads. thread weight = 0.7
@@ -7244,7 +7210,7 @@ namespace VideoGui
                                 {
                                     break;
                                 }
-                               
+
                                 Task.Delay(100);
                                 var total = Math.Abs((DateTime.Now - LastSeen).TotalSeconds);
                                 if (total > 10)
@@ -7456,7 +7422,7 @@ namespace VideoGui
                             {
                                 DestFile = Job.DestMFile;
                             }
-                            
+
                             else
                             {
                                 if ((Job.ScriptFile is not null) && (Job.ScriptFile != ""))
@@ -7476,7 +7442,7 @@ namespace VideoGui
                                 }
                             }
 
-                            
+
 
 
                             LineNum = 152;
@@ -7553,7 +7519,7 @@ namespace VideoGui
                                 Job.ProbeDate = DateTime.Now;
                                 Job.ProbeLock = true;
                                 LineNum = 17;
-                                if (!Job.IsShorts && (Job.Is720P || 
+                                if (!Job.IsShorts && (Job.Is720P ||
                                     Job.IsYouTube || Job.IsDownloads || Job.IsMovie))
                                 {
                                     if (!await Job.Lock.WaitAsync(0))
@@ -7578,7 +7544,7 @@ namespace VideoGui
                                     Job.ThreadType = ThreadType.IsShorts;
                                     Interlocked.Add(ref ThreadsInUse1080p, Weight);
                                 }
-                                if (Job.Is1440p||Job.IsMuxed)
+                                if (Job.Is1440p || Job.IsMuxed)
                                 {
                                     if (!await Job.Lock.WaitAsync(0))
                                     {
@@ -7698,7 +7664,7 @@ namespace VideoGui
                     Interlocked.Add(ref ThreadsInUse1080p, -Weight);
                     Job.RemovedWeight = true;
                 }
-                if (Job.Is1440p||Job.IsMuxed)
+                if (Job.Is1440p || Job.IsMuxed)
                 {
                     Job.Lock.Release();
                     int Weight = (int)Math.Round(Job.ThreadWeight * 10);
@@ -7936,7 +7902,7 @@ namespace VideoGui
                             DestFile = (Job.IsTwitchStream) ? DestDirectoryTwitch :
                             (Job.Is4K) ? DestDirectory4K :
                             (Job.Is1440p) ? DestDirectory1440p :
-                            
+
                             (Job.IsMovie) ? DestDirectoryMovie :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
                             (Job.IsMulti) ? Path.GetDirectoryName(Job.DestMFile) :
@@ -7944,7 +7910,7 @@ namespace VideoGui
 
                             DestFile = DestFile + "\\" + Job.SourceFile;
 
-                            
+
                             if (Job.ISFILESRC || Job.IsTrimEncode || Job.IsMuxed) DestFile = Job.DestMFile;
                         }
                         LineNum = 30;
@@ -9635,8 +9601,8 @@ namespace VideoGui
                             job.ThreadWeight = 1.3;
 
 
-                            videoStream = videoStream = videoStream.SetSize(1920, -1, 
-                                aspectratio, ArModulas.ToInt(), 
+                            videoStream = videoStream = videoStream.SetSize(1920, -1,
+                                aspectratio, ArModulas.ToInt(),
                                 Scaling.lanczos, 0, 0, 0, 0, "", IsAMD);
                         }
                         Encoder = ffmpeg.VideoCodec.h264_amf;
@@ -9646,9 +9612,9 @@ namespace VideoGui
                         if (videowidth > 1080)
                         {
                             job.ThreadWeight = 1.3;
-                            videoStream = videoStream.SetSize(1920, -1, 
+                            videoStream = videoStream.SetSize(1920, -1,
                                 aspectratio, ArModulas.ToInt(), Scaling.lanczos, 0, 0, 0, 0,
-                                "",IsAMD);
+                                "", IsAMD);
                         }
                     }
                     else if ((IsResize1080shorts) || (job.FileNoExt.ToLower().Contains("shorts")))
@@ -9668,7 +9634,7 @@ namespace VideoGui
                             {
                                 job.ThreadWeight = 1.3;
                                 videoStream = videoStream.SetSize(1920, 1080, -1, -1,
-                                    Scaling.lanczos, CropWidth, CropHeight, 
+                                    Scaling.lanczos, CropWidth, CropHeight,
                                     CropLeft, CropTop, "9/16", IsAMD);
                             }
                             else if (videowidth == 1080)
@@ -9707,7 +9673,7 @@ namespace VideoGui
                                         Interlocked.Add(ref ThreadsInUse1080p, Weight1);
                                     }
                                     videoStream = videoStream.SetSize(1920, 1080, -1, -1,
-                                        Scaling.lanczos, CropWidth, CropHeight, 
+                                        Scaling.lanczos, CropWidth, CropHeight,
                                         CropLeft, CropTop, "9/16", IsAMD);
                                 }
                                 LineNum = 71;
@@ -9743,12 +9709,12 @@ namespace VideoGui
                                 }
                                 videoStream = videoStream.SetSize(-1, 720, aspectratio,
                                     ArModulas.ToInt(), Scaling.lanczos, 0, 0, 0, 0,
-                                    "",IsAMD);
+                                    "", IsAMD);
                             }
                         }
 
 
-                        if ((job.Is1440p||job.IsMuxed) && (videoStream.Height > 1440))
+                        if ((job.Is1440p || job.IsMuxed) && (videoStream.Height > 1440))
                         {
                             job.ThreadWeight = 1.4;
                             if (job.AllowAdjust)
@@ -9757,12 +9723,12 @@ namespace VideoGui
                                 int Weight = (int)Math.Round(10 * 0.4);
                                 Interlocked.Add(ref ThreadsInUse1440p, Weight);
                             }
-                           
+
                             videoStream = videoStream.SetSize(-2, 1440, aspectratio,
                                 ArModulas.ToInt(), Scaling.lanczos, 0, 0, 0, 0, "", false);
                             if (IsAMD)
                             {
-                               
+
                                 HardwareAcceleration = HardwareAccelerator.vulkan;
                             }
                             audioStream.CopyStream();
@@ -9891,7 +9857,7 @@ namespace VideoGui
                                                      .SetOverlay(@"c:\videogui\logo1.png", (job.IsShorts && job.IsCreateShorts > 0))
                                                      .SetConcat(job.IsTrimEncode || job.IsMulti || job.IsXMLSource, job.GetCutList())
                                                      .SetMuxing(job.IsMuxed, job.MuxData)
-                                                     .UseHardwareAcceleration(_GPUEncode ? HardwareAcceleration : HardwareAccelerator.software, DecoderCodec, Encoder, LockedDeviceID, IsMuxed:job.IsMuxed)
+                                                     .UseHardwareAcceleration(_GPUEncode ? HardwareAcceleration : HardwareAccelerator.software, DecoderCodec, Encoder, LockedDeviceID, IsMuxed: job.IsMuxed)
                                                      .SetVSync(VSyncEnable ? VsyncParams.vfr : VsyncParams.auto);
 
                     if (!job.IsMuxed) conversion.SetVideoBitrate(_MinBitRate, _MaxBitRate, _BitRateBuffer, Encoder, job.IsComplex, job.ComplexMode, _isCopy);
@@ -11594,9 +11560,9 @@ namespace VideoGui
 
                 await ffprobe.ProbeFile(newfile, job.Is1440p);
 
-               
+
                 (dframe, dfps) = ffprobe.GetDetected();
-                
+
                 LineNum = 5;
                 lock (thispLock)
                 {
@@ -13967,7 +13933,7 @@ namespace VideoGui
                 bool IsNotDownloads = Path.GetDirectoryName(SourceDir).Contains(DownloadsDir);// """DownloadsDir;
 
                 var newjob = new JobListDetails(false, IsMovie, IsYouTube, !IsNotDownloads,
-                   false, newfile, SourceIndex++, SourceDir);
+                   false, newfile, SourceDir);
                 if (newjob.IsMulti)
                 {
                     if (newjob.GetCutList().Count > 0)
