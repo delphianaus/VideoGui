@@ -6120,8 +6120,13 @@ namespace VideoGui
                     if (jp.Id != "")
                     {
                         int iddx = -1;
-                        iddx = ModifyRecordInDb(jp.Id.ToInt(), jp.IsEncodeTrim, jp.IsXMLSource, jp.IsMovie, jp.IsYouTube, jp.ISFILESRC, jp.SourceDirectory, jp.DestinationDirectory, jp.Start, jp.Duration,
-                            jp.Is720p, jp.IsShorts, jp.IsCreateShorts, jp.IsEncodeTrim, jp.IsCutTrim, jp.IsDeleteMonitoredSource,
+                        iddx = ModifyRecordInDb(jp.Id.ToInt(), jp.IsEncodeTrim, 
+                            jp.IsXMLSource, jp.IsMovie, jp.IsYouTube, 
+                            jp.ISFILESRC, jp.SourceDirectory, 
+                            jp.DestinationDirectory, jp.Start, jp.Duration,
+                            jp.Is720p, jp.IsShorts, jp.IsCreateShorts,
+                            jp.IsEncodeTrim, jp.IsCutTrim, 
+                            jp.IsDeleteMonitoredSource,
                             jp.IsPersistentJob, jp.IsMuxed, jp.MuxData);
                         jp.Id = (iddx != -1) ? iddx.ToString() : jp.Id;
                         string Title = Path.GetFileName(destFilename);
@@ -6145,9 +6150,9 @@ namespace VideoGui
                             ISFILESRC, Title,
                             iddx, false, true,
                             IsPersistantSource, IsAdobe, IsShorts,
-                            IsCreateShorts, destFilename, ismuxed, muxdata,
+                            IsCreateShorts, sourcedirectory, ismuxed, muxdata,
                             IsTwitchStream, true,
-                            textstart, textduration, "time");
+                            textstart, textduration, "time", destFilename);
                         if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
                         {
                             if (RTMP != "" && twitchschedule.HasValue && IsTwitchStream)
@@ -6179,7 +6184,8 @@ namespace VideoGui
                     }
                     else Final = textduration.FromStrToTimeSpan();
                     int idx = -1;
-                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode, IsXMLSource,
+                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode, 
+                        IsXMLSource,
                         IsMovie, IsYouTube, ISFILESRC, destFilename,
                         textstart.FromStrToTimeSpan(), Final, Is720P, IsShorts,
                         IsCreateShorts, IsTrimEncode,
@@ -6209,8 +6215,9 @@ namespace VideoGui
                             ISFILESRC, TitleStr, SourceIndex++,
                             false, true,
                             IsPersistantSource, IsAdobe,
-                            IsShorts, IsCreateShorts, "", ismuxed,
-                            muxdata, IsTwitchStream, true, textduration, textduration, "time");
+                            IsShorts, IsCreateShorts, sourcedirectory, ismuxed,
+                            muxdata, IsTwitchStream, true, textduration, 
+                            textduration, "time", destFilename);
                         if (ismuxed)
                         {
                             InMemoryJob.Title = InMemoryJob.MultiFile;
@@ -7166,11 +7173,11 @@ namespace VideoGui
                         {
                             if (Job.IsMuxed && Job.MuxData is string)
                             {
-                                Job.IsShorts = false;
+                               /*Job.IsShorts = false;
                                 Job.IsMulti = false;
                                 Job.Is4K = false;
-                                Job.IsMulti = false;
-                                Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
+                                Job.IsMulti = false;*/
+                               // Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
 
 
                             }
@@ -7771,7 +7778,7 @@ namespace VideoGui
                 LineNum = 9;
                 if ((IsOkay) && (!Job.ProbeLock))
                 {
-                    IsOkay = false;
+                   
                     var ffm = GetEncryptedString(new int[] { 144, 57, 66, 70, 244, 192 }.Select(i => (byte)i).ToArray());
                     Process[] ps1 = Process.GetProcessesByName(ffm);
                     LineNum = 10;
@@ -7780,14 +7787,16 @@ namespace VideoGui
                         p.Kill();
                     }
                     bool Found = false;
-                    LineNum = 11;
-                    string processingfile = (Job.IsMuxed || Job.ISFILESRC) ? Job.MultiSourceDir :
+                    LineNum = 11; 
+                    IsOkay = false;
+                    string processingfile = Job.IsMuxed ? Job.SourceFile :  Job.ISFILESRC ? Job.MultiSourceDir :
                         (Job.IsMulti) ? Job.DestMFile : Job.SourcePath + "\\" + Job.SourceFile;
-
+                   
                     if ((Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC) || Job.IsXMLSource || Job.IsShorts)
                     {
                         bool passed = true;
-                        int i = 1;
+                        int i = 1; 
+                       
                         List<string> Files = Job.GetCutList().Select(sp => sp.Replace("file ", "").Replace("'", "").Trim()).ToList();
                         string SourceCacheFile = Job.MultiSourceDir + "\\MultiFileCache.cache";
                         LineNum = 12;
@@ -7983,12 +7992,13 @@ namespace VideoGui
                         LineNum = 40;
                         string sourceDir = Job.MultiSourceDir, ext = Job.FileExt;//.LastOrDefault();
                         if (Job.IsMulti) mysourcefiles = Job.DestMFile;
-                        if (Job.IsMuxed || Job.ISFILESRC || Job.IsXMLSource)
+                        if (Job.ISFILESRC || Job.IsXMLSource)
                         {
                             mysourcefiles = Job.MultiSourceDir;
                             Job.FileNoExt = Path.GetFileNameWithoutExtension(mysourcefiles);
                         }
-                        string myfile = (!Job.IsXMLSource) ?
+                       
+                        string myfile = (!Job.IsXMLSource && !Job.IsMuxed) ?
                            Path.GetFileNameWithoutExtension(mysourcefiles) : Job.FileNoExt;
                         bool? isRe = (ThreadStatsHandlerBool?.Invoke(0, myfile));
                         LineNum = 41;
@@ -8025,7 +8035,7 @@ namespace VideoGui
                             TimeSpan probedatse = Job.ProbeDate - DateTime.Now;
                             double TotalDays = probedatse.TotalDays;
                             bool founxd = false, InProcess = false;
-                            string JobHandle = "", srfilex = (Job.IsMuxed) ? Job.MultiSourceDir : Job.SourcePath + "\\" + Job.FileNoExt + Job.FileExt;
+                            string JobHandle = "", srfilex = (Job.IsMuxed) ? Job.SourceFile : (Job.IsMuxed) ? Job.MultiSourceDir : Job.SourcePath + "\\" + Job.FileNoExt + Job.FileExt;
                             if (Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC) srfilex = Job.DestMFile;
                             LineNum = 45;
                             if (!Job.IsMulti)
@@ -9947,7 +9957,10 @@ namespace VideoGui
                                 LineNum = 104;
                             }
                         }
-                        else MoveIfExists(SourceFile, ErrorDirectory + "\\" + Path.GetFileName(DestFile));
+                        else
+                        {
+                            MoveIfExists(SourceFile, ErrorDirectory + "\\" + Path.GetFileName(DestFile));
+                        }
                         LineNum = 105;
                         Application.Current.Dispatcher.InvokeAsync(() =>
                          {

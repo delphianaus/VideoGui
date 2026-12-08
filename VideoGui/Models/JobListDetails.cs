@@ -286,10 +286,11 @@ namespace VideoGui
             bool _IsDownloads, bool _ISFILESRC, string _Title, 
             int _Autoinssertid, 
             bool _Is1440p = false, bool _Is4Kp = false, bool _ISMJS = false,
-            bool __Is4KAdobe = false, bool __IsShorts = false, int __IsCreateShorts = 0,
+            bool __Is4KAdobe = false, bool __IsShorts = false, 
+            int __IsCreateShorts = 0,
             string _FIleInfo = "", bool __IsMuxed = false, string __muxdata = "",
             bool IstwichStream = false, bool _KeepSource = true,string _StartPos= "",
-            string _EndPos = "", string _PosMode = "")
+            string _EndPos = "", string _PosMode = "", string _destFIle = "")
         {
             DeletionFileHandle = -1;
             IsDownloads = _IsDownloads;
@@ -314,11 +315,12 @@ namespace VideoGui
             IsCreateShorts = _IsCreateShorts;
             Is4K = Is4KAdobe;
             KeepSource = _KeepSource;
-
-            DestMFile = _FIleInfo;
-            FileExt = Path.GetExtension(DestMFile);
+            SourceFile = _FIleInfo;
+            FileNoExt = Path.GetFileNameWithoutExtension(_fileinfo);
+            DestMFile = _destFIle ;
+            FileExt = Path.GetExtension(_FIleInfo);
             Title = Path.GetFileNameWithoutExtension(DestMFile);
-            _IsMulti = true;
+            _IsMulti = true && !IsMuxed;
 
             string sourceDir = Path.GetDirectoryName(SourceFile);
             MultiSourceDir = sourceDir;
@@ -352,7 +354,7 @@ namespace VideoGui
                     SourcePath = Path.GetDirectoryName(MultiSourceDir);
                     IsMulti = false;
                 }
-                SourceFile = MultiSourceDir;
+                if (!IsMuxed) SourceFile = MultiSourceDir;
 
             }
         }
