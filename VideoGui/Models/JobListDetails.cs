@@ -33,7 +33,7 @@ namespace VideoGui
         //CET MOD
 
         private Guid _Id = Guid.NewGuid();
-        
+
         private bool _IsTwitchStream = false, _Is5K = false,
             _Is4kAdobe = false, _IsMSJ = false, _IsNVM = false,
             _Complete = false, _ConversionStarted = false, _ProbePassed = false,
@@ -232,9 +232,9 @@ namespace VideoGui
 
 
                 if (_Duration != TimeSpan.Zero) IsComplexYT = true;
-         
-                
-               
+
+
+
                 SourceFileIndex = cnt;
                 (_Is1440p, _Is4K) = (false, true);
                 RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
@@ -246,7 +246,7 @@ namespace VideoGui
                 DeletionFileHandle = reader["ID"].ToInt();
 
 
-               
+
                 Is4K = (Is4KAdobe) ? true : Is4K;
                 List<string> Commands = _ScriptFile.Split('|').ToList();
                 string ks = Commands.FirstOrDefault();
@@ -287,14 +287,14 @@ namespace VideoGui
         }
         public JobListDetails(bool _IsTrimEncode, bool _IsXMLSource,
             bool _IsMovie, bool _IsYouTube,
-            bool _IsDownloads, bool _ISFILESRC, string _Title, 
-            int _Autoinssertid, 
+            bool _IsDownloads, bool _ISFILESRC, string _Title,
+            string RTMP, Nullable<DateTime> _TwitchSchedule,
             bool _Is1440p = false, bool _Is4Kp = false, bool _ISMJS = false,
-            bool __Is4KAdobe = false, bool __IsShorts = false, 
+            bool __Is4KAdobe = false, bool __IsShorts = false,
             int __IsCreateShorts = 0,
             string _FIleInfo = "", bool __IsMuxed = false, string __muxdata = "",
-            bool IstwichStream = false, bool _KeepSource = true,string _StartPos= "",
-            string _EndPos = "", string _PosMode = "", string _destFIle = "")
+            bool _IstwichStream = false, bool _KeepSource = true, string _StartPos = "",
+            string _EndPos = "", bool _PosMode = false, string _destFIle = "")
         {
             DeletionFileHandle = -1;
             IsDownloads = _IsDownloads;
@@ -308,36 +308,59 @@ namespace VideoGui
             (JobDate, MultiFile) = (DateTime.Now, _Title);
             _IsNVM = true;
             _IsMuxed = __IsMuxed;
+            if (_IsMuxed) // move to constructor
+            {
+                Title = MultiFile;
+                FileExt = Path.GetExtension(DestMFile);
+                SourcePath = Path.GetDirectoryName(_fileinfo);
+            }
+            FileNoExt = Path.GetFileNameWithoutExtension(_fileinfo);
             MuxData = __muxdata;
             Is5K = false;
             IsTwitchStream = IsTwitchStream;
             Is4KAdobe = __Is4KAdobe;
             _IsMSJ = _ISMJS;
-            DeletionFileHandle = _Autoinssertid;
+
+            if (RTMP != "" && _twitchschedule.HasValue)
+            {
+                RTMP = RTMP;
+                IsTwitchStream = _IsTwitchStream;
+                twitchschedule = _twitchschedule.Value;
+            }
+
+
             _ISFILESRC = _ISFILESRC;
             IsShorts = __IsShorts;
             IsCreateShorts = _IsCreateShorts;
             Is4K = Is4KAdobe;
             KeepSource = _KeepSource;
             SourceFile = _FIleInfo;
-            FileNoExt = Path.GetFileNameWithoutExtension(_fileinfo);
-            DestMFile = _destFIle ;
+           
+            DestMFile = _destFIle;
             FileExt = Path.GetExtension(_FIleInfo);
-            Title = Path.GetFileNameWithoutExtension(DestMFile);
+            if (_IsMuxed) // move to constructor
+            {
+                Title = MultiFile;
+
+            }
+            else Title = Path.GetFileNameWithoutExtension(DestMFile);
             _IsMulti = true && !IsMuxed;
 
             string sourceDir = Path.GetDirectoryName(SourceFile);
             MultiSourceDir = sourceDir;
-       
-            StartPos = _StartPos;
-            EndPos = _EndPos;
-            PosMode = PosMode;
+            if (_PosMode)
+            {
+                StartPos = _StartPos;
+                EndPos = _EndPos;
+                PosMode = "Time";
+            }
             string ext = Path.GetExtension(SourceFile);
-           
+
             if ((IsXMLSource) || (!IsMuxed && !ISFILESRC))
             {
-                List<string> Files = Directory.EnumerateFiles(sourceDir, "*" + ext, SearchOption.AllDirectories).ToList();
-                foreach (string file in Files)
+                List<string> Files = Directory.EnumerateFiles(SourceFile, "*" + ext, SearchOption.AllDirectories).ToList();
+                foreach (string file in Files.Where(
+                    s=>s.ToLower().EndsWith("mp4") || s.ToLower().EndsWith("mkv")))
                 {
                     if (File.Exists(file))
                     {
@@ -350,16 +373,11 @@ namespace VideoGui
             (_Is48K, _IsAc3_2Channel, _IsAc3_6Channel) = (false, false, false);
             ItemFontStyle = (X264Override) ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal;
             ForegroundColor = X264Override ? Color.FromScRgb(100, 6, 186, 28) : Color.FromArgb(100, 246, 8, 50);
-            if (IsMuxed || ISFILESRC || IsXMLSource)
+            if (ISFILESRC)
             {
-                if (!IsXMLSource)
-                {
-                    Title = Path.GetFileNameWithoutExtension(MultiSourceDir);
-                    SourcePath = Path.GetDirectoryName(MultiSourceDir);
-                    IsMulti = false;
-                }
-                if (!IsMuxed) SourceFile = MultiSourceDir;
-
+                Title = Path.GetFileNameWithoutExtension(MultiSourceDir);
+                SourcePath = Path.GetDirectoryName(MultiSourceDir);
+                IsMulti = false;
             }
         }
 
@@ -409,7 +427,7 @@ namespace VideoGui
             string myext = Path.GetExtension(_Title).ToLower();
 
             var fnx = Path.GetFileNameWithoutExtension(_Title).ToLower();
-           
+
             ProbeDate = DateTime.Now.AddYears(-1500);
             LastProgressEvent = DateTime.Now.AddYears(-1500);
             SourceFile = System.IO.Path.GetFileName(_Title);

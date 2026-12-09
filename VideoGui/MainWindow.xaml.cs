@@ -4571,7 +4571,7 @@ namespace VideoGui
 
 
 
-        public bool IsFileActive(Guid id,string filename, int threadid)
+        public bool IsFileActive(Guid id, string filename, int threadid)
         {
             lock (lookuplocked)
             {
@@ -5777,14 +5777,32 @@ namespace VideoGui
                 thumbnailList.Clear();
                 connectionString.ExecuteReader("SELECT * FROM AUTOINSERT", (FbDataReader r) =>
                 {
-                    ComplexProcessingJobList.Add(new ComplexJobList(r));
-                    var InMemoryJob = new JobListDetails(r, ProcessingJobs.Count + 1);
-                    if (InMemoryJob.IsMulti && InMemoryJob.GetCutList().Count > 0)
+                    
+                    bool fnd = true;
+                    var rr = new ComplexJobList(r);
+                    /*
+                    if (Debugger.IsAttached && rr.IsMuxed)
                     {
+                        fnd = false;
+                        string sp = "DELETE FROM AUTOINSERT WHERE ID = @ID;";
+                        connectionString.ExecuteScalar
+                        (sp, [("@ID", rr.Id)]);
+                    */
+                    if (fnd)
+                    {
+                        ComplexProcessingJobList.Add(rr);
 
-                        if (InMemoryJob.GetCutList().Count > 0)
+                        var InMemoryJob = new JobListDetails(r, ProcessingJobs.Count + 1);
+
+
+                        if (InMemoryJob.IsMulti && InMemoryJob.GetCutList().Count > 0)
                         {
-                            ProcessingJobs.Add(InMemoryJob);
+
+                            if (InMemoryJob.GetCutList().Count > 0 && fnd)
+                            {
+                                ProcessingJobs.Add(InMemoryJob);
+                            }
+
                         }
                     }
                 });
@@ -6123,12 +6141,12 @@ namespace VideoGui
                     if (jp.Id != "")
                     {
                         int iddx = -1;
-                        iddx = ModifyRecordInDb(jp.Id.ToInt(), jp.IsEncodeTrim, 
-                            jp.IsXMLSource, jp.IsMovie, jp.IsYouTube, 
-                            jp.ISFILESRC, jp.SourceDirectory, 
+                        iddx = ModifyRecordInDb(jp.Id.ToInt(), jp.IsEncodeTrim,
+                            jp.IsXMLSource, jp.IsMovie, jp.IsYouTube,
+                            jp.ISFILESRC, jp.SourceDirectory,
                             jp.DestinationDirectory, jp.Start, jp.Duration,
                             jp.Is720p, jp.IsShorts, jp.IsCreateShorts,
-                            jp.IsEncodeTrim, jp.IsCutTrim, 
+                            jp.IsEncodeTrim, jp.IsCutTrim,
                             jp.IsDeleteMonitoredSource,
                             jp.IsPersistentJob, jp.IsMuxed, jp.MuxData);
                         jp.Id = (iddx != -1) ? iddx.ToString() : jp.Id;
@@ -6148,22 +6166,18 @@ namespace VideoGui
                         }
                         else Final = textduration.FromStrToTimeSpan();
 
-                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode,
+                        JobListDetails InMemoryJob = new JobListDetails(
+                            IsTrimEncode,
                             IsXMLSource, IsMovie, IsYouTube, false,
-                            ISFILESRC, Title,
-                            iddx, false, true,
+                            ISFILESRC, Title, RTMP, twitchschedule,
+                             false, true,
                             IsPersistantSource, IsAdobe, IsShorts,
                             IsCreateShorts, sourcedirectory, ismuxed, muxdata,
                             IsTwitchStream, true,
-                            textstart, textduration, "time", destFilename);
+                            textstart, textduration, Final
+                            != TimeSpan.Zero || ISFILESRC, destFilename);
                         if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
                         {
-                            if (RTMP != "" && twitchschedule.HasValue && IsTwitchStream)
-                            {
-                                InMemoryJob.RTMP = RTMP;
-                                InMemoryJob.IsTwitchStream = IsTwitchStream;
-                                InMemoryJob.twitchschedule = twitchschedule.Value;
-                            }
                             ProcessingJobs.Add(InMemoryJob);
                         }
                     }
@@ -6187,7 +6201,7 @@ namespace VideoGui
                     }
                     else Final = textduration.FromStrToTimeSpan();
                     int idx = -1;
-                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode, 
+                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode,
                         IsXMLSource,
                         IsMovie, IsYouTube, ISFILESRC, destFilename,
                         textstart.FromStrToTimeSpan(), Final, Is720P, IsShorts,
@@ -6213,33 +6227,22 @@ namespace VideoGui
                         ComplexProcessingJobList.Add(cjl);
                         string TitleStr = Path.GetFileName(destFilename);
 
-                        JobListDetails InMemoryJob = new JobListDetails(IsTrimEncode,
+                        JobListDetails InMemoryJob = new JobListDetails(
+                            IsTrimEncode,
                             IsXMLSource, IsMovie, IsYouTube, false,
-                            ISFILESRC, TitleStr, SourceIndex++,
+                            ISFILESRC, TitleStr, 
+                            RTMP, twitchschedule,
                             false, true,
                             IsPersistantSource, IsAdobe,
-                            IsShorts, IsCreateShorts, sourcedirectory, ismuxed,
-                            muxdata, IsTwitchStream, true, textduration, 
-                            textduration, "time", destFilename);
-                        if (ismuxed)
-                        {
-                            InMemoryJob.Title = InMemoryJob.MultiFile;
-                        }
-                        if (Final != TimeSpan.Zero || ISFILESRC)
-                        {
-                            InMemoryJob.EndPos = textduration;
-                            InMemoryJob.StartPos = textstart;
-                            InMemoryJob.PosMode = "time";
-                        }
-
+                            IsShorts, IsCreateShorts, 
+                            sourcedirectory, ismuxed,
+                            muxdata, IsTwitchStream, true, textduration,
+                            textduration, Final 
+                            != TimeSpan.Zero || ISFILESRC, destFilename);
+                       
+                  
                         if (InMemoryJob.GetCutList().Count > 0 || RTMP != "" || ismuxed || ISFILESRC)
                         {
-                            if (RTMP != "" && twitchschedule.HasValue)
-                            {
-                                InMemoryJob.RTMP = RTMP;
-                                InMemoryJob.IsTwitchStream = IsTwitchStream;
-                                InMemoryJob.twitchschedule = twitchschedule.Value;
-                            }
                             ProcessingJobs.Add(InMemoryJob);
                         }
                     }
@@ -6843,7 +6846,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        private DateTime GetStartTime(Guid id,string filename)
+        private DateTime GetStartTime(Guid id, string filename)
         {
             try
             {
@@ -6852,7 +6855,7 @@ namespace VideoGui
                 {
                     lock (statslocker)
                     {
-                        result = Stats_Handler.GetStartTime(id,filename);
+                        result = Stats_Handler.GetStartTime(id, filename);
                     }
                 });
 
@@ -6864,7 +6867,7 @@ namespace VideoGui
                 return DateTime.Now.AddYears(-100);
             }
         }
-        private void UpdateStartTime(Guid id,string filename, DateTime start)
+        private void UpdateStartTime(Guid id, string filename, DateTime start)
         {
             try
             {
@@ -6873,7 +6876,7 @@ namespace VideoGui
                  {
                      lock (statslocker)
                      {
-                         Stats_Handler.UpdateStartTime(id,filename, start);
+                         Stats_Handler.UpdateStartTime(id, filename, start);
                      }
                  });
             }
@@ -6882,7 +6885,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        private void UpdateFileInfo(Guid id,string record, string filename)
+        private void UpdateFileInfo(Guid id, string record, string filename)
         {
             try
             {
@@ -6891,7 +6894,7 @@ namespace VideoGui
 
 
                     var Job = ProcessingJobs.Where(s => s.Id == id).FirstOrDefault();
-                    
+
 
                     if (Job != null)
                     {
@@ -6929,7 +6932,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        public void UpdateTime(int mode,Guid id, string filename, TimeSpan eta)
+        public void UpdateTime(int mode, Guid id, string filename, TimeSpan eta)
         {
             try
             {
@@ -6937,8 +6940,8 @@ namespace VideoGui
                  {
                      lock (statslocker)
                      {
-                         if (mode == 0) Stats_Handler.UpdateTime(id,filename, eta);
-                         if (mode == 1) Stats_Handler.UpdateProcessingTime(id,filename, eta);
+                         if (mode == 0) Stats_Handler.UpdateTime(id, filename, eta);
+                         if (mode == 1) Stats_Handler.UpdateProcessingTime(id, filename, eta);
                      }
                  });
             }
@@ -6947,7 +6950,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        public void UpdateProgress(Guid id,string filename, double _Progress, TimeSpan Duration, TimeSpan Total)
+        public void UpdateProgress(Guid id, string filename, double _Progress, TimeSpan Duration, TimeSpan Total)
         {
             try
             {
@@ -6970,7 +6973,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        public void UpdateSpeeds(Guid id,string filename, float framess, string totalb, int framecalc, string frames1440p)
+        public void UpdateSpeeds(Guid id, string filename, float framess, string totalb, int framecalc, string frames1440p)
         {
             try
             {
@@ -6978,7 +6981,7 @@ namespace VideoGui
                  {
                      lock (statslocker)
                      {
-                         Stats_Handler.UpdateSpeed(id,filename, framess, totalb, framecalc, frames1440p);
+                         Stats_Handler.UpdateSpeed(id, filename, framess, totalb, framecalc, frames1440p);
                      }
 
                  });
@@ -6988,7 +6991,7 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        public bool StatsHandledForThreadsBool(int mode, Guid id,string filename)
+        public bool StatsHandledForThreadsBool(int mode, Guid id, string filename)
         {
             try
             {
@@ -6997,7 +7000,7 @@ namespace VideoGui
                  {
                      lock (StatsLock)
                      {
-                         if (mode == 0) thisresult = Stats_Handler.FindFilename(id,filename);
+                         if (mode == 0) thisresult = Stats_Handler.FindFilename(id, filename);
                          //if (mode == 2) thisresult = KillTorrent(true, filename);
                      }
                  });
@@ -7009,7 +7012,7 @@ namespace VideoGui
                 return false;
             }
         }
-        public void StatsHandledForThreads(int mode,Guid _id, string filename)
+        public void StatsHandledForThreads(int mode, Guid _id, string filename)
         {
             try
             {
@@ -7159,6 +7162,7 @@ namespace VideoGui
 
                     foreach (JobListDetails Jobr in NewProcessingList)
                     {
+                        if (Jobr.ProbeDate.Date.Year> 1900) continue;
                         if (ProcessingCancellationTokenSource.IsCancellationRequested)
                         {
                             break;
@@ -7173,11 +7177,11 @@ namespace VideoGui
                         {
                             if (Job.IsMuxed && Job.MuxData is string)
                             {
-                               /*Job.IsShorts = false;
-                                Job.IsMulti = false;
-                                Job.Is4K = false;
-                                Job.IsMulti = false;*/
-                               // Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
+                                /*Job.IsShorts = false;
+                                 Job.IsMulti = false;
+                                 Job.Is4K = false;
+                                 Job.IsMulti = false;*/
+                                // Job.FileNoExt = Path.GetFileNameWithoutExtension(Job.MultiSourceDir);
 
 
                             }
@@ -7392,7 +7396,11 @@ namespace VideoGui
 
                             string zprocessingfile = "";
                             List<string> PathListFFS = new List<string>();
-                            if (Job.IsMuxed || Job.ISFILESRC || Job.IsXMLSource)
+                            if (Job.IsMuxed)
+                            {
+                                zprocessingfile = Job.SourceFile;
+                            }
+                            else if (!Job.IsMuxed || Job.ISFILESRC || Job.IsXMLSource)
                             {
                                 zprocessingfile = Job.MultiSourceDir;
                             }
@@ -7471,12 +7479,7 @@ namespace VideoGui
                             }
                             if (!Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC && !Job.IsXMLSource)
                             {
-                                if (Job.IsMuxed)
-                                {
-                                    string fnn = Path.GetFileName(Job.SourceFile);
-                                    mysourcefiles = SourceDirectory + "\\" + fnn;
-                                }
-                                else mysourcefiles = SourceDirectory + "\\" + Job.SourceFile;
+                                mysourcefiles = SourceDirectory + "\\" + Job.SourceFile;
                                 string filenames = Path.GetFileName(mysourcefiles);
                                 if ((!System.IO.File.Exists(mysourcefiles)) && (SourceDirectory != ""))
                                 {
@@ -7575,7 +7578,10 @@ namespace VideoGui
                                     Interlocked.Add(ref ThreadsInUse4k, Weight);
 
                                 }
-                                AsyncProbe(DestFile, mysourcefiles, SourceDirectory, Job, Index).ConfigureAwait(false);
+                            
+                                
+                                AsyncProbe(DestFile, mysourcefiles, SourceDirectory,
+                                    Job, Index).ConfigureAwait(false);
                             }
                             else
                             {
@@ -7706,14 +7712,16 @@ namespace VideoGui
                     return;
                 }
                 bool IsOkay = false;
-                if ((!Job.IsShorts) && (!Job.IsTwitchStream) && (System.IO.File.Exists(DestFile) || (Job.Handle != "")))
+                if ((!Job.IsShorts) && (!Job.IsTwitchStream)
+                    && (System.IO.File.Exists(DestFile) || (Job.Handle != "")))
                 {
                     try
                     {
+                        Job.ProbeLock = true;
                         LineNum = 1;
                         List<Process> Procxx = Win32Processes.GetProcessesLockingFile(DestFile);
                         if (Procxx.Count == 0)
-                        {   
+                        {
 
                             var Task = await IsfinishedFileAsync(Job.Id, DestFile);
                             LineNum = 2;
@@ -7743,7 +7751,7 @@ namespace VideoGui
                                     Job.Processed = true;
                                 }
                                 LineNum = 5;
-                                ThreadStatsHandler?.Invoke(1, Job.Id,(Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
+                                ThreadStatsHandler?.Invoke(1, Job.Id, (Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
                                 IsOkay = false;
                                 LineNum = 6;
                             }
@@ -7767,18 +7775,18 @@ namespace VideoGui
                     {
                         Job.Fileinfo = "ERROR SEE LOG";// [File is Locked Exception " + exx.Message;
                         exx.LogWrite(exx.Message);
-                        ThreadStatsHandler?.Invoke(1,Job.Id, Job.FileNoExt);
+                        ThreadStatsHandler?.Invoke(1, Job.Id, Job.FileNoExt);
                         Job.ProbeDate = DateTime.Now.AddYears(-500);
                         this.SetValue("Progressbar2", Index);
                         IsOkay = false;
                     }
                 }
-                else (IsOkay, Job.ProbeLock) = (true, false);
+                else (IsOkay, Job.ProbeLock) = (true,false);
 
                 LineNum = 9;
                 if ((IsOkay) && (!Job.ProbeLock))
                 {
-                   
+
                     var ffm = GetEncryptedString(new int[] { 144, 57, 66, 70, 244, 192 }.Select(i => (byte)i).ToArray());
                     Process[] ps1 = Process.GetProcessesByName(ffm);
                     LineNum = 10;
@@ -7787,16 +7795,16 @@ namespace VideoGui
                         p.Kill();
                     }
                     bool Found = false;
-                    LineNum = 11; 
+                    LineNum = 11;
                     IsOkay = false;
-                    string processingfile = Job.IsMuxed ? Job.SourceFile :  Job.ISFILESRC ? Job.MultiSourceDir :
+                    string processingfile = Job.IsMuxed ? Job.SourceFile : Job.ISFILESRC ? Job.MultiSourceDir :
                         (Job.IsMulti) ? Job.DestMFile : Job.SourcePath + "\\" + Job.SourceFile;
-                   
+
                     if ((Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC) || Job.IsXMLSource || Job.IsShorts)
                     {
                         bool passed = true;
-                        int i = 1; 
-                       
+                        int i = 1;
+
                         List<string> Files = Job.GetCutList().Select(sp => sp.Replace("file ", "").Replace("'", "").Trim()).ToList();
                         string SourceCacheFile = Job.MultiSourceDir + "\\MultiFileCache.cache";
                         LineNum = 12;
@@ -7833,6 +7841,8 @@ namespace VideoGui
                             {
                                 var Task1 = await HasValidVideoStream(file, Job, i, Files.Count);
                                 i++;
+
+
                                 Job.ProbeLock = false;
                                 if (Task1)
                                 {
@@ -7841,13 +7851,15 @@ namespace VideoGui
                                     Job.Fileinfo = "[Video Decoder ERROR]";// OK]";}
                                     failed++;
                                     LineNum = 18;
-                                    ThreadStatsHandler?.Invoke(1,Job.Id, (Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
+                                    ThreadStatsHandler?.Invoke(1, Job.Id, (Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
                                     Task.Delay(850);
                                     LineNum = 19;
                                     IsOkay = false;
                                     passed = false;
                                     break;
                                 }
+
+
                             }
                         }
                         else
@@ -7875,22 +7887,24 @@ namespace VideoGui
                     {
                         LineNum = 24;
 
-                        if (System.IO.File.Exists(processingfile) || Job.Handle != "")
+                        if (System.IO.File.Exists(processingfile) 
+                            || Job.Handle != "")
                         {
                             LineNum = 25;
                             string LastFile = processingfile;
                             var Task1 = await HasValidVideoStream(processingfile, Job);
-                            Job.ProbeLock = false;
+                            
                             LineNum = 26;
                             if (Task1)
                             {
+                                Job.ProbeLock = false;
 
                                 (Job.ProbeDate, Job.ProbeLock) = (DateTime.Now.AddYears(-500), false);
                                 Job.Fileinfo = "[Video Decoder ERROR]";// OK]";}
                                 ReleaseThreadsInUse(Job);
                                 failed++;
                                 LineNum = 27;
-                                ThreadStatsHandler?.Invoke(1, Job.Id,(Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
+                                ThreadStatsHandler?.Invoke(1, Job.Id, (Job.IsMulti) ? Path.GetFileNameWithoutExtension(Job.DestMFile) : Job.Title);
                                 Task.Delay(850);
                                 LineNum = 28;
 
@@ -7997,10 +8011,10 @@ namespace VideoGui
                             mysourcefiles = Job.MultiSourceDir;
                             Job.FileNoExt = Path.GetFileNameWithoutExtension(mysourcefiles);
                         }
-                       
+
                         string myfile = (!Job.IsXMLSource && !Job.IsMuxed) ?
                            Path.GetFileNameWithoutExtension(mysourcefiles) : Job.FileNoExt;
-                        bool? isRe = (ThreadStatsHandlerBool?.Invoke(0,Job.Id, myfile));
+                        bool? isRe = (ThreadStatsHandlerBool?.Invoke(0, Job.Id, myfile));
                         LineNum = 41;
                         bool isOK = isRe.HasValue && isRe.Value;
                         if (!isOK) ThreadStatsHandler?.Invoke(0, Job.Id, myfile);
@@ -9925,7 +9939,7 @@ namespace VideoGui
                         LineNum = 94;
                         conversion.Start(job.Id).ConfigureAwait(false);
                         LineNum = 95;
-                    }   
+                    }
                     catch (Exception ex)
                     {
                         if (job.IsMulti)
@@ -9966,7 +9980,7 @@ namespace VideoGui
                          {
                              LineNum = 106;
                              job.Fileinfo = "[" + videoinfo + "][ERROR]";// OK]";}
-                             stats_handle?.Invoke(1,job.Id,Path.GetFileNameWithoutExtension(DestFile));
+                             stats_handle?.Invoke(1, job.Id, Path.GetFileNameWithoutExtension(DestFile));
                              LineNum = 107;
                              ex.LogWrite($"Int RunConversion LineNum {LineNum}" + MethodBase.GetCurrentMethod().Name.ToString() + " 7 " + ex.Message);
                              (job.InProcess, job.Processed, job.IsSkipped) = (false, true, true);
@@ -10471,7 +10485,7 @@ namespace VideoGui
                         if (!jo.IsShorts || jo.IsMuxed || jo.IsXMLSource)
                         {
                             DoAsyncFinish(jo.FileNoExt, newdest, Totals, fs, fs2, fps,
-                             filename, jo.IsComplex, jo.IsTwitchStream, jo.IsMuxed, 
+                             filename, jo.IsComplex, jo.IsTwitchStream, jo.IsMuxed,
                              jo.IsXMLSource, jo.Id).ConfigureAwait(false);
                         }
                     }
@@ -10593,7 +10607,7 @@ namespace VideoGui
                     string SourceFileNoExt = sourcefile;
                     DateTime Starter = DateTime.Now.AddYears(-100);
                     Starter = (ThreadStartTimeGet != null) ? ThreadStartTimeGet.Invoke(id, SourceFileNoExt) : Starter;
-                    ThreadStatsHandler?.Invoke(1, id,sourcefile);
+                    ThreadStatsHandler?.Invoke(1, id, sourcefile);
 
                     TimeSpan TimeToProcess = DateTime.Now - Starter;
                     string info = "", total = TimeToProcess.ToCustomTimeString();
@@ -10786,7 +10800,7 @@ namespace VideoGui
                 }
                 else
                 {
-                    ThreadStatsHandler?.Invoke(1, id,sourcefile);
+                    ThreadStatsHandler?.Invoke(1, id, sourcefile);
                     failed++;
                     lblFailpass.AutoSizeLabel(Passed.ToString() + "/" + failed.ToString());
                     string destdir = ErrorDirectory + "\\" + Path.GetFileName(filename.Replace("\"", "")), sc = "";
@@ -11067,8 +11081,8 @@ namespace VideoGui
                 return string.Empty;
             }
         }
-        private void OnConvertingEvent(object sender, string Data, string filename, 
-            int processid,Guid id)
+        private void OnConvertingEvent(object sender, string Data, string filename,
+            int processid, Guid id)
         {
             try
             {
@@ -11083,7 +11097,7 @@ namespace VideoGui
                              (job.Handle, job.InProcess, job.Processed) = (processid.ToString(), true, false);
                              Is1440p = job.Is1440p && job.IsInterlaced;
                          }
-                         ThreadStatsHandler?.Invoke(0, id,_currentfile);
+                         ThreadStatsHandler?.Invoke(0, id, _currentfile);
                      }
                      if ((Data.ToString().Contains("bitrate")) && (Data.ToString().Contains("speed")))
                      {
@@ -11112,7 +11126,7 @@ namespace VideoGui
                          }
                          if (data != string.Empty)
                          {
-                             ThreadUpdateSpeed?.Invoke(id,_currentfile, Spd, bitrate, Convert.ToInt32(Math.Floor(framecalc)), currentframe);
+                             ThreadUpdateSpeed?.Invoke(id, _currentfile, Spd, bitrate, Convert.ToInt32(Math.Floor(framecalc)), currentframe);
                              int index2 = 1;
                              foreach (JobListDetails jobb in ProcessingJobs)
                              {
@@ -11129,14 +11143,14 @@ namespace VideoGui
                 ex.LogWrite(MethodBase.GetCurrentMethod().Name);
             }
         }
-        private void OnProgressEvent(object sender, string filename, 
+        private void OnProgressEvent(object sender, string filename,
             int Percent, TimeSpan Duration, TimeSpan Total, int processid, Guid id)
         {
             try
             {
                 string _currentfile = Path.GetFileNameWithoutExtension(filename);
 
-                ThreadUpdateProgress?.Invoke(id,_currentfile, Percent, Duration, Total);
+                ThreadUpdateProgress?.Invoke(id, _currentfile, Percent, Duration, Total);
                 Task.Delay(10);
                 DateTime LastProgressEvent = DateTime.Now.AddYears(-1500);
                 if (CanUpdate)
@@ -11193,7 +11207,7 @@ namespace VideoGui
                     }
                 }
                 DateTime TimeTaken = DateTime.Now, Starter = DateTime.Now.AddYears(-100);
-                Starter = (ThreadStartTimeGet != null) ? ThreadStartTimeGet.Invoke(id,_currentfile) : Starter;
+                Starter = (ThreadStartTimeGet != null) ? ThreadStartTimeGet.Invoke(id, _currentfile) : Starter;
                 TimeSpan ConversionTime = TimeTaken - Starter, TotalTimeTaken = TimeSpan.Zero;
                 int totalyears = TotalYears(TimeTaken, Starter);
                 lblQueInfo.AutoSizeLabel((ProcessingJobs.Count - currentjob).ToString());// + " / " + ProcessingJobs.Count.ToString() + " Files";
@@ -11220,7 +11234,7 @@ namespace VideoGui
                     double totaltime = ConversionTime.TotalSeconds / Percent;
                     double timeleft = (100 - Percent);
                     timeleft *= totaltime;
-                    ThreadUpdateTime?.Invoke(0, id,_currentfile, TimeSpan.FromSeconds(timeleft));//     lblEta.Content = t.ToString(@"mm\:ss");
+                    ThreadUpdateTime?.Invoke(0, id, _currentfile, TimeSpan.FromSeconds(timeleft));//     lblEta.Content = t.ToString(@"mm\:ss");
                 }
                 TotalTimeTaken = (ProcessingTimeGlobal) + (ConversionTime);
                 if ((ConversionTime != TimeSpan.Zero) && (TotalTimeTaken != TimeSpan.Zero))
@@ -11228,7 +11242,7 @@ namespace VideoGui
                     TimeSpan RealTime = GetConversionTimes();
                     LblTotalTIMEAll.AutoSizeLabel(RealTime.ToCustomTimeString());
                     //lblTotalTime.AutoSizeLabel(RealTime.ToCustomTimeString());
-                    ThreadUpdateTime?.Invoke(1, id,_currentfile, RealTime); // LblTotalTIME. = span3.ToString(@"mm\:ss");
+                    ThreadUpdateTime?.Invoke(1, id, _currentfile, RealTime); // LblTotalTIME. = span3.ToString(@"mm\:ss");
                 }
 
             }
@@ -11245,7 +11259,7 @@ namespace VideoGui
                 foreach (JobListDetails jl in ProcessingJobs.Where(job => job.InProcess && !job.IsSkipped))
                 {
                     DateTime TimeTaken = DateTime.Now, Starter = DateTime.Now;
-                    Starter = (ThreadStartTimeGet != null) ? ThreadStartTimeGet.Invoke(jl.Id,jl.FileNoExt) : Starter;
+                    Starter = (ThreadStartTimeGet != null) ? ThreadStartTimeGet.Invoke(jl.Id, jl.FileNoExt) : Starter;
                     TimeSpan ConversionTime = TimeTaken - Starter;
                     Cov += ConversionTime;
                 }
@@ -11564,26 +11578,50 @@ namespace VideoGui
                 LineNum = 1;
                 string fileid = ((filenum != -1) && (Max != -1)) ? $" {filenum} of {Max} - {Path.GetFileNameWithoutExtension(newfile)}" : "";
                 LineNum = 2;
-                ThreadStatsHandlerXtra?.Invoke(job.Id,job.FileNoExt, $"[Probing File{fileid} For Video Stream]");
+                ThreadStatsHandlerXtra?.Invoke(job.Id, job.FileNoExt, $"[Probing File{fileid} For Video Stream]");
                 ffprobe.OnProbeData += new ConverterProbDataEventHandler(OnProbeEvents);
 
+
+
+
+                await ffprobe.ProbeFile(job.Id, job.SourceFile);
+
+                string dres = "";
+                (dframe, dfps, dres) = ffprobe.GetDetected();
+                if (dres != "")
+                {
+                    if (dres == "2560x1440")
+                    {
+                        job.Is4K = false;
+                        job.Is720P = false;
+                        job.Is1440p = true;
+                        job.IsYouTube = false;
+                    }
+                    else if (dres == "1280x720")
+                    {
+                        job.Is4K = false;
+                        job.Is720P = true;
+                        job.Is1440p = false;
+                        job.IsYouTube = false;
+                    }
+                    else if (dres == "3840x2160")
+                    {
+                        job.Is4K = true;
+                        job.Is720P = false;
+                        job.Is1440p = false;
+                        job.IsYouTube = false;
+                    }
+                }
                 LineNum = 3;
                 if (job.Is4K) _4KFiles.Add(Path.GetFileName(newfile));
                 if (job.Is1440p) _1440pFiles.Add(Path.GetFileName(newfile));
                 if (job.Is720P || job.IsYouTube || job.IsMovie) _720PFiles.Add(Path.GetFileName(newfile));
                 LineNum = 4;
-
-
-                await ffprobe.ProbeFile(job.Id, job.DestMFile, job.Is1440p);
-
-
-                (dframe, dfps) = ffprobe.GetDetected();
-
                 LineNum = 5;
                 lock (thispLock)
                 {
                     LineNum = 6;
-                    ThreadStatsHandlerXtra?.Invoke(job.Id,job.FileNoExt, "");
+                    ThreadStatsHandlerXtra?.Invoke(job.Id, job.FileNoExt, "");
                     LineNum = 7;
                     if (ffprobe.ProbeResults.ToList().Count > 0)
                     {
@@ -11660,7 +11698,7 @@ namespace VideoGui
                 }
             }
         }
-        private void OnProbeEvents(object sender, Guid Id,  int ProbeIDs, string Data)
+        private void OnProbeEvents(object sender, Guid Id, int ProbeIDs, string Data)
         {
             try
             {
@@ -11702,7 +11740,7 @@ namespace VideoGui
                     fname = Data.Split('|')[0];
                 }
 
-                ThreadStatsHandlerXtra?.Invoke(Id,fname,dp + "[Probing File" + probchar + "]");
+                ThreadStatsHandlerXtra?.Invoke(Id, fname, dp + "[Probing File" + probchar + "]");
             }
             catch (Exception ex)
             {
@@ -11716,9 +11754,9 @@ namespace VideoGui
             try
             {
                 var ffprobe = FFmpegCli.Converters.New();
-               
+
                 ffprobe.OnProbeData += new ConverterProbDataEventHandler(OnProbeEvents);
-                await ffprobe.ProbeFile(Id, filename, false);
+                await ffprobe.ProbeFile(Id, filename);
                 LineNum = 3;
                 string ProbeData = "";
                 foreach (string ProbeDetails in ffprobe.ProbeResults)
@@ -14244,7 +14282,7 @@ namespace VideoGui
                 Application.Current.Dispatcher.Invoke(() =>
                 {
                     FileQueChecker.Interval = (int)new TimeSpan(0, 0, 15).TotalMilliseconds;
-                    FileQueChecker.Enabled = true;
+                      FileQueChecker.Enabled = true;
                     FileQueChecker.Stop();
                     FileQueChecker.Start();
                 });

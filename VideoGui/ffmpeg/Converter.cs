@@ -48,7 +48,8 @@ namespace VideoGui.ffmpeg
         private bool _IsProbe = false, _IsComplex = false, _IsConcat = false, IsMuxed = false;
         private string ComplexBitRate = string.Empty, MuxData = "";
         public bool _Is1440p;
-        public double detected_fps = 25.0;
+        public double detected_fps = 25.0; 
+        public string detectedRes = "";
         public int mtscnt = 0, av1Preset = 6, av1crf = 28, detected_frames = 0;
         private TimeSpan startime = TimeSpan.Zero;
         private Command cmd = null;
@@ -257,8 +258,14 @@ namespace VideoGui.ffmpeg
                             {
                                 detected_fps = fpps.ToDouble(25);
                             }
-                        }
 
+
+                        }
+                        foreach (var r in pr.Where(s => s.ToLower().ContainsAll2(["dar","sar"])))
+                        {
+                            detectedRes = r.Trim().Split(" ").ToList().FirstOrDefault();
+                            break;
+                        }
                         break;
                     }
                 
@@ -480,16 +487,16 @@ namespace VideoGui.ffmpeg
         int InternalProcessId = -1;
 
 
-        public (int,double) GetDetected()
+        public (int,double,string) GetDetected()
         {
-            return (detected_frames, detected_fps);
+            return (detected_frames, detected_fps, detectedRes);
         }
-        public async Task<bool> ProbeFile(Guid _Id,string filename, bool is1440p)
+        public async Task<bool> ProbeFile(Guid _Id,string filename)
         {
             try
             {
                 Id = _Id;
-                _Is1440p = is1440p;
+                
                 if ((defaultpath == "") || (Debugger.IsAttached))
                 {
                     defaultpath = (!Debugger.IsAttached) ? Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) : Extensions.GetAppPath();
