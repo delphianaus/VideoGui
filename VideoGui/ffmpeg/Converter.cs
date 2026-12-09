@@ -38,7 +38,7 @@ namespace VideoGui.ffmpeg
         string myStrQuote = "\"";
         List<(string, bool)> _parameters = new List<(string, bool)>();
         List<string> _twitchparameters = new List<string>();
-
+        public Guid Id;
         List<(string, bool)> _userparameters = new List<(string, bool)>();
         private readonly List<IStream> _streams = new List<IStream>();
         private readonly Dictionary<string, int> _inputFileMap = new Dictionary<string, int>();
@@ -208,7 +208,7 @@ namespace VideoGui.ffmpeg
                             p = percentage.ToString("0.0") + "%";
                             LastPercent = percentage;
                         }
-                        OnProbeData?.Invoke(this, ProbeID, _source + "|" + p + "|");
+                        OnProbeData?.Invoke(this, Id,ProbeID, _source + "|" + p + "|");
                         mtscnt = 0;
                     }
                 }
@@ -222,7 +222,7 @@ namespace VideoGui.ffmpeg
                         System.Windows.Forms.Application.DoEvents();
                     }
                     var ap = LastPercent.ToString("0.0") + "%";
-                    OnProbeData?.Invoke(this, ProbeID, _source + "|" + ap + "|");
+                    OnProbeData?.Invoke(this, Id,ProbeID, _source + "|" + ap + "|");
                     if (args.Contains("NUMBER_OF_FRAMES:") && numberframes == 0)
                     {
                         var r = "NUMBER_OF_FRAMES:".Length;
@@ -484,10 +484,11 @@ namespace VideoGui.ffmpeg
         {
             return (detected_frames, detected_fps);
         }
-        public async Task<bool> ProbeFile(string filename, bool is1440p)
+        public async Task<bool> ProbeFile(Guid _Id,string filename, bool is1440p)
         {
             try
             {
+                Id = _Id;
                 _Is1440p = is1440p;
                 if ((defaultpath == "") || (Debugger.IsAttached))
                 {
@@ -580,11 +581,12 @@ namespace VideoGui.ffmpeg
             }
         }
 
-        public async Task<IConversionResult> Start()
+        public async Task<IConversionResult> Start(Guid _Id)
         {
             int errn = 0;
             try
             {
+                Id = _Id;
                 _Is1440p = false;
                 bool bIsEncoding = false;
                 bool bSideDataRec = false;
@@ -887,7 +889,7 @@ namespace VideoGui.ffmpeg
                                                     {
                                                         //totalseconds -= startime.TotalSeconds;
                                                         percf = (myfrm / TotalFrames) * 100;
-                                                        OnConverterProgress?.Invoke(this, ComplexFile, Math.Round(percf).ToInt(), Eta, MaxDuration, ProcessID);
+                                                        OnConverterProgress?.Invoke(this, ComplexFile, Math.Round(percf).ToInt(), Eta, MaxDuration, ProcessID, Id);
                                                     }
                                                     if (data.ContainsAll(new string[] { "frame", "fps", "size", "bitrate", "speed" }))
                                                     {
@@ -903,8 +905,8 @@ namespace VideoGui.ffmpeg
                                     {
                                         ComplexFile = (!_IsComplex) ? _source : ComplexFile;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
-                                        OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), ProcessID);
-                                        OnProgressEventHandler?.Invoke(_dest, data);
+                                        OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), ProcessID,Id);
+                                        OnProgressEventHandler?.Invoke(Id,_dest, data);
                                         string frm = "";
                                         if (data.Contains("frame="))
                                         {
@@ -977,7 +979,7 @@ namespace VideoGui.ffmpeg
                                         }
                                         ComplexFile = (!_IsComplex) ? _source : ComplexFile;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
-                                        OnConverterProgress?.Invoke(this, ComplexFile, Math.Round(percf).ToInt(), Eta, MaxDuration, ProcessID);
+                                        OnConverterProgress?.Invoke(this, ComplexFile, Math.Round(percf).ToInt(), Eta, MaxDuration, ProcessID, Id);
                                     }
                                 }
                                 break;
@@ -1205,8 +1207,9 @@ namespace VideoGui.ffmpeg
                                     {
                                         ComplexFile = (!_IsComplex) ? _source : ComplexFile;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
-                                        OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), ProcessID);
-                                        OnProgressEventHandler?.Invoke(_dest, data);
+                                        OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), 
+                                            ProcessID, Id);
+                                        OnProgressEventHandler?.Invoke(Id,_dest, data);
                                         int pos1 = data.IndexOf("frame=");
                                         string frm = data.Substring(pos1 + 6);
                                         string frm2x = frm.Substring(0, frm.IndexOf("fps")).Trim();
@@ -1257,7 +1260,8 @@ namespace VideoGui.ffmpeg
                                         }
                                         ComplexFile = (!_IsComplex) ? _source : ComplexFile;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
-                                        OnConverterProgress?.Invoke(this, ComplexFile, percentdone, Eta, MaxDuration, ProcessID);
+                                        OnConverterProgress?.Invoke(this, ComplexFile, percentdone, Eta, 
+                                            MaxDuration, ProcessID,Id);
                                     }
                                 }
                                 break;

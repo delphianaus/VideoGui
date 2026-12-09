@@ -63,8 +63,8 @@ namespace VideoGui.ffmpeg
 
         IConverter SetOverlay(string Source, bool IsShortVideo);
 
-        Task<IConversionResult> Start();
-        Task<bool> ProbeFile(string filename, bool is1440p);
+        Task<IConversionResult> Start(Guid Id);
+        Task<bool> ProbeFile(Guid Id, string file,bool is1440p);
         public (int, double) GetDetected();
         /// <returns>IConversion object</returns>
         //public Snippets FromSnippet = new Snippets()

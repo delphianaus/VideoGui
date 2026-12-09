@@ -31,6 +31,9 @@ namespace VideoGui
             _DeletionFileHandle = 0;
         private double _TotalSeconds = 0.0;
         //CET MOD
+
+        private Guid _Id = Guid.NewGuid();
+        
         private bool _IsTwitchStream = false, _Is5K = false,
             _Is4kAdobe = false, _IsMSJ = false, _IsNVM = false,
             _Complete = false, _ConversionStarted = false, _ProbePassed = false,
@@ -116,6 +119,7 @@ namespace VideoGui
         public Nullable<DateTime> twitchschedule { get => _twitchschedule; set { _twitchschedule = value; OnPropertyChanged(); } }
         public string RTMP { get => _RTMP; set { _RTMP = value; OnPropertyChanged(); } }
 
+        public Guid Id { get => _Id; set { _Id = value; OnPropertyChanged(); } }
         public SemaphoreSlim Lock { get; } = new SemaphoreSlim(1, 1);
 
         public double ThreadWeight = 1.0;

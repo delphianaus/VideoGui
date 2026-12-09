@@ -36,16 +36,17 @@ namespace VideoGui.Models.delegates
         ScrapeDraftSchedules = 6, AutomatedUploadSchedule = 7, FilteredVideoCompletion =8
     };
     public enum MadeForKids { MFK_SET_BY_YOU, MFK_SET_BY_YOUTUBE, NOT_MADE_FOR_KIDS, NO_SELECTION };
-    public delegate void _StatsHandlerDateTimeSetter(string filename, DateTime start);
-    public delegate DateTime _StatsHandlerDateTimeGetter(string filename);
-    public delegate bool _StatsHandlerBool(int mode, string filename);
-    public delegate void _AddConverterProgress(string Name, string Value);
-    public delegate void _StatsHandlerExtra(string record, string filename);
-    public delegate void _UpdateSpeed(string filename, float framess, string totalb, int framecalc, string Frames1440p);
-    public delegate void _UpdateProgress(string filename, double Progress, TimeSpan Duration, TimeSpan Total);
-    public delegate void _UpdateTime(int mode, string filename, TimeSpan eta);
-    public delegate bool IsFileInUse(string filename, int threadid);
-    public delegate void _StatsHandler(int mode, string filename);
+    public delegate void _StatsHandlerDateTimeSetter(Guid id,string filename, DateTime start);
+    public delegate DateTime _StatsHandlerDateTimeGetter(Guid id,string filename);
+    public delegate bool _StatsHandlerBool(int mode, Guid id,string filename);
+    public delegate void _AddConverterProgress(Guid id,string Name, string Value);
+    public delegate void _StatsHandlerExtra(Guid Id,string record, string filename);
+    public delegate void _UpdateSpeed(Guid id,string filename, float framess, string totalb, int framecalc, string Frames1440p);
+    public delegate void _UpdateProgress(Guid id,string filename, double Progress, TimeSpan Duration, TimeSpan Total);
+    public delegate void _UpdateTime(int mode, Guid id, string filename, TimeSpan eta);
+    public delegate bool IsFileInUse(Guid id,string filename, int threadid);
+    public delegate void _StatsHandler(int mode,Guid id, string filename);
+    public delegate void _StatsHandler2(int mode, string filename);
     public delegate void CompairFinished();
     public delegate void ComplexFinished();
     public delegate void LoadTemplate(object ThisForm, string name);

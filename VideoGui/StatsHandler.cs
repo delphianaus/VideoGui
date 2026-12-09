@@ -110,13 +110,13 @@ namespace VideoGui
                 }
             }
         }
-        public bool FindFilename(string filename)
+        public bool FindFilename(Guid _id, string filename)
         {
             try
             {
                 if (filename is null) return false;
                 bool res = false;
-                foreach (var _ in RunningStats.Where(ss => ss.filename.Trim() == filename.Trim()).Select(ss => new { }))
+                foreach (var _ in RunningStats.Where(ss => ss.Id == _id).Select(ss => new { }))
                 {
                     res = true;
                     break;
@@ -134,11 +134,11 @@ namespace VideoGui
 
             }
         }
-        public void AddNewStats(string filename)
+        public void AddNewStats(string filename, Guid Id)
         {
             try
             {
-                if (!RunningStats.Any(job => job.filename == filename)) RunningStats.Add(new Stats(filename));
+                if (!RunningStats.Any(job => job.Id == Id)) RunningStats.Add(new Stats(filename, Id));
             }
             catch (Exception ex)
             {
@@ -149,12 +149,12 @@ namespace VideoGui
 
             }
         }
-        public Stats GetStats(string filename)
+        public Stats GetStats(string filename, Guid _Id)
         {
             try
             {
                 Stats statsA = null;
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == _Id))
                 {
                     statsA = stats;
                     break;
@@ -172,11 +172,11 @@ namespace VideoGui
             }
         }
 
-        public void RemoveStats(string filename)
+        public void RemoveStats(string filename, Guid Id)
         {
             try
             {
-                Stats stats = GetStats(filename);
+                Stats stats = GetStats(filename, Id);
                 if (stats != null)
                 {
                     RunningStats.Remove(stats);
@@ -192,12 +192,12 @@ namespace VideoGui
             }
         }
 
-        public DateTime GetStartTime(string filename)
+        public DateTime GetStartTime(Guid id,string filename)
         {
             try
             {
                 DateTime result = DateTime.UtcNow.AddYears(-100);
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == id))
                 {
                     result = stats.StartTime;
                     break;
@@ -216,11 +216,11 @@ namespace VideoGui
             }
 
         }
-        public void UpdateStartTime(string filename, DateTime StartTime)
+        public void UpdateStartTime(Guid id,string filename, DateTime StartTime)
         {
             try
             {
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == id))
                 {
                     stats.StartTime = StartTime;
                     break;
@@ -236,12 +236,12 @@ namespace VideoGui
                 //DoUnlock();
             }
         }
-        public void UpdateTime(string filename, TimeSpan eta)
+        public void UpdateTime(Guid id,string filename, TimeSpan eta)
         {
             try
             {
                 //DoLocking();
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == id))
                 {
                     stats.EstTime = eta;
                     break;
@@ -258,12 +258,12 @@ namespace VideoGui
             }
         }
 
-        public void UpdateProcessingTime(string filename, TimeSpan eta)
+        public void UpdateProcessingTime(Guid id,string filename, TimeSpan eta)
         {
             try
             {
                 //DoLocking();
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == id))
                 {
                     stats.ProcessTime = eta;
                     break;
@@ -279,13 +279,13 @@ namespace VideoGui
                 //DoUnlock();
             }
         }
-        public void UpdateSpeed(string filename, float fps, string bitrate, int frames, string frames1440p)
+        public void UpdateSpeed(Guid id,string filename, float fps, string bitrate, int frames, string frames1440p)
         {
             try
             {
                 //DoLocking();
 
-                foreach (var stats in RunningStats.Where(STATS => STATS.filename == filename))
+                foreach (var stats in RunningStats.Where(STATS => STATS.Id == id))
                 {
                     stats.fps = fps;
                     stats.bitrate = bitrate;

@@ -15,14 +15,15 @@ namespace VideoGui
     {
         Process process = new Process();
         public string SourceFile = "";
-        _StatsHandler DoOnStats = null;
-        _StatsHandler DoOnFinish = null;
+        _StatsHandler2 DoOnStats = null;
+        _StatsHandler2 DoOnFinish = null;
         string Source = "";
         bool ProcessStarted = false;
         CancellationTokenSource cancellationToken = new CancellationTokenSource();
         int NumberShorts = 0;
         bool ShortType = false;
-        public ShortsProcessor(string _SourceFile, _StatsHandler _DoOnStats, _StatsHandler _DoOnFinish, int _ShortType)
+        public ShortsProcessor(string _SourceFile, _StatsHandler2 _DoOnStats, 
+            _StatsHandler2 _DoOnFinish, int _ShortType)
         {
             SourceFile = _SourceFile;
             DoOnFinish = _DoOnFinish;

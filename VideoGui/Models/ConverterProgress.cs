@@ -100,6 +100,7 @@ namespace VideoGui.Models
     public class ConverterList
     {
         public string DestName;
+        public Guid Id;
         public OnNotifyInsert DoOnInsert;
         public ObservableCollection<string> ProgressList = new ObservableCollection<string>();
         public ConverterList(string _Name)
@@ -107,6 +108,7 @@ namespace VideoGui.Models
             try
             {
                 DestName = _Name;
+              
             }
             catch (Exception ex)
             {
@@ -127,7 +129,7 @@ namespace VideoGui.Models
             }
         }
 
-        public void ConverterListAdd(string _name, string _data)
+        public void ConverterListAdd(Guid id,string _name, string _data)
         {
             try
             {
