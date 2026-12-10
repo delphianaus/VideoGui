@@ -346,15 +346,16 @@ namespace VideoGui
             else Title = Path.GetFileNameWithoutExtension(DestMFile);
             _IsMulti = true && !IsMuxed;
 
-            string sourceDir = Path.GetDirectoryName(SourceFile);
+            string sourceDir = IsMulti ? SourceFile : Path.GetDirectoryName(SourceFile);
             MultiSourceDir = sourceDir;
+            SourcePath = sourceDir;
             if (_PosMode)
             {
                 StartPos = _StartPos;
                 EndPos = _EndPos;
                 PosMode = "Time";
             }
-            string ext = Path.GetExtension(SourceFile);
+            string ext = Path.GetExtension(IsMulti ? DestMFile :SourceFile);
 
             if ((IsXMLSource) || (!IsMuxed && !ISFILESRC))
             {
@@ -379,6 +380,7 @@ namespace VideoGui
                 SourcePath = Path.GetDirectoryName(MultiSourceDir);
                 IsMulti = false;
             }
+            
         }
 
         public JobListDetails(bool _IsXMLSource, bool _IsMovie, bool _IsYouTube,

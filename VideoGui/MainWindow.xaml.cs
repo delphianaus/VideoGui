@@ -5777,7 +5777,7 @@ namespace VideoGui
                 thumbnailList.Clear();
                 connectionString.ExecuteReader("SELECT * FROM AUTOINSERT", (FbDataReader r) =>
                 {
-                    
+
                     bool fnd = true;
                     var rr = new ComplexJobList(r);
                     /*
@@ -6230,17 +6230,17 @@ namespace VideoGui
                         JobListDetails InMemoryJob = new JobListDetails(
                             IsTrimEncode,
                             IsXMLSource, IsMovie, IsYouTube, false,
-                            ISFILESRC, TitleStr, 
+                            ISFILESRC, TitleStr,
                             RTMP, twitchschedule,
                             false, true,
                             IsPersistantSource, IsAdobe,
-                            IsShorts, IsCreateShorts, 
+                            IsShorts, IsCreateShorts,
                             sourcedirectory, ismuxed,
                             muxdata, IsTwitchStream, true, textduration,
-                            textduration, Final 
+                            textduration, Final
                             != TimeSpan.Zero || ISFILESRC, destFilename);
-                       
-                  
+
+
                         if (InMemoryJob.GetCutList().Count > 0 || RTMP != "" || ismuxed || ISFILESRC)
                         {
                             ProcessingJobs.Add(InMemoryJob);
@@ -7162,7 +7162,7 @@ namespace VideoGui
 
                     foreach (JobListDetails Jobr in NewProcessingList)
                     {
-                        if (Jobr.ProbeDate.Date.Year> 1900) continue;
+                        if (Jobr.ProbeDate.Date.Year > 1900) continue;
                         if (ProcessingCancellationTokenSource.IsCancellationRequested)
                         {
                             break;
@@ -7433,28 +7433,9 @@ namespace VideoGui
                             (Job.Is1440p) ? DestDirectory1440p :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
                             (Job.IsMovie) ? DestDirectoryMovie : DestDirectory720p;
-                            if (Job.ISFILESRC || Job.IsMuxed || Job.IsXMLSource || Job.IsTrimEncode)
+                            if (Job.IsMulti || Job.ISFILESRC || Job.IsMuxed || Job.IsXMLSource || Job.IsTrimEncode)
                             {
                                 DestFile = Job.DestMFile;
-                            }
-
-                            else
-                            {
-                                if ((Job.ScriptFile is not null) && (Job.ScriptFile != ""))
-                                {
-                                    if (Job.IsMulti && Job.ScriptFile != "")
-                                    {
-                                        var p = Job.ScriptFile.Split("|").ToList();
-                                        p.RemoveAt(0);
-                                        DestFile = p.FirstOrDefault();
-                                    }
-                                }
-                                else
-                                {
-
-                                    DestFile += @"\" + Job.FileNoExt;
-                                    DestFile += (Job.Is4KAdobe) ? ".mp4" : ".mkv";
-                                }
                             }
 
 
@@ -7578,8 +7559,8 @@ namespace VideoGui
                                     Interlocked.Add(ref ThreadsInUse4k, Weight);
 
                                 }
-                            
-                                
+
+
                                 AsyncProbe(DestFile, mysourcefiles, SourceDirectory,
                                     Job, Index).ConfigureAwait(false);
                             }
@@ -7781,7 +7762,7 @@ namespace VideoGui
                         IsOkay = false;
                     }
                 }
-                else (IsOkay, Job.ProbeLock) = (true,false);
+                else (IsOkay, Job.ProbeLock) = (true, false);
 
                 LineNum = 9;
                 if ((IsOkay) && (!Job.ProbeLock))
@@ -7887,13 +7868,13 @@ namespace VideoGui
                     {
                         LineNum = 24;
 
-                        if (System.IO.File.Exists(processingfile) 
+                        if (System.IO.File.Exists(processingfile)
                             || Job.Handle != "")
                         {
                             LineNum = 25;
                             string LastFile = processingfile;
                             var Task1 = await HasValidVideoStream(processingfile, Job);
-                            
+
                             LineNum = 26;
                             if (Task1)
                             {
@@ -7928,13 +7909,13 @@ namespace VideoGui
 
                             (Job.IsMovie) ? DestDirectoryMovie :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
-                            (Job.IsMulti) ? Path.GetDirectoryName(Job.DestMFile) :
+                            (Job.IsMulti) ?  Job.DestMFile :
                             (Job.Is4KAdobe) ? DestDirectoryAdobe4K : DestDirectory720p;
 
                             DestFile = DestFile + "\\" + Job.SourceFile;
 
 
-                            if (Job.ISFILESRC || Job.IsTrimEncode || Job.IsMuxed) DestFile = Job.DestMFile;
+                            if (Job.IsMulti || Job.ISFILESRC || Job.IsTrimEncode || Job.IsMuxed) DestFile = Job.DestMFile;
                         }
                         LineNum = 30;
                         string eee = "overide " + Job.X264Override.ToString();
@@ -8037,7 +8018,7 @@ namespace VideoGui
                         LineNum = 43;
                         isRe = (ThreadStatsHandlerBool?.Invoke(0, Job.Id, Job.FileNoExt));
                         isOK = isRe.HasValue && isRe.Value;
-                        if (Job.IsMulti) Job.SourcePath = Path.GetDirectoryName(Job.DestMFile);
+                        
                         LineNum = 44;
 
                         if (Job.SourcePath == "" && Job.IsXMLSource)
@@ -8062,7 +8043,7 @@ namespace VideoGui
                                 else founxd = true;
                             }
                             LineNum = 46;
-                            foreach (var jobpx in ProcessingJobs.Where(cs => cs.FileNoExt == Path.GetFileNameWithoutExtension(Job.FileNoExt)))
+                            foreach (var jobpx in ProcessingJobs.Where(cs => cs.Id == Job.Id))
                             {
                                 JobHandle = jobpx.Handle;
                                 break;
@@ -14282,7 +14263,7 @@ namespace VideoGui
                 Application.Current.Dispatcher.Invoke(() =>
                 {
                     FileQueChecker.Interval = (int)new TimeSpan(0, 0, 15).TotalMilliseconds;
-                      FileQueChecker.Enabled = true;
+                    FileQueChecker.Enabled = true;
                     FileQueChecker.Stop();
                     FileQueChecker.Start();
                 });
