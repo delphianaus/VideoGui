@@ -797,13 +797,40 @@ namespace VideoGui
                     fname = destdir + "\\" + ctv.FileName.Trim() + $" Part {ctv._CutNo}.mp4";
                 }
 
-                DoAddRecord?.Invoke(!tbSource.IsChecked.Value, chkExportForTwitch.IsChecked.Value, true,
+                /*
+                 * AddRecordDelegate(bool IsXMLSource,bool ISFILESRC,
+                   bool IsElapsed, bool Is720P, bool IsMovie, bool IsYouTube,
+                   bool IsShorts, int IsCreateShorts, bool IsTrimEncode,
+                   bool IsCutEncode, bool IsDeleteMonitored, 
+                   bool IsPersistantSource, nool IsAdobe, string textstart, 
+                   string textduration, 
+                   string sourcedirectory,string destFilename, 
+                   Nullable<DateTime> twitchschedule = null, 
+                   string RTMP = "", bool IsTwichStream = false, 
+                   bool IsMuxed = false, string MuxData = "");
+
+                 * DoAddRecord?.Invoke(!tbSource.IsChecked.Value, 
+                   chkExportForTwitch.IsChecked.Value, 
+                    true,
                     false, false, false, false,-1, true, false, false, false,
-                    true, ctv.TimeFrom.ToFFmpeg(), ctv.TimeTo.ToFFmpeg()
-                                        , (tbSource.IsChecked.Value) ? txtsrcdir.Text : 
-                                        Path.GetDirectoryName(XML_Filename),
-                                        fname,
-                                        null, null, chkExportForTwitch.IsChecked.Value);
+                    true, ctv.TimeFrom.ToFFmpeg(), ctv.TimeTo.ToFFmpeg(),
+                   (tbSource.IsChecked.Value) ? txtsrcdir.Text : 
+                    Path.GetDirectoryName(XML_Filename),
+                    fname, null, null, 
+                    chkExportForTwitch.IsChecked.Value);
+               
+                */
+                DoAddRecord?.Invoke(tbSource.IsChecked.Value ? txtsrcdir.Text :
+                    Path.GetDirectoryName(XML_Filename), fname,
+                    !tbSource.IsChecked.Value, true, true, false, false, false,
+                    false, true, true, chkExportForTwitch.IsChecked.Value,
+                    false, -1, ctv.TimeFrom.ToFFmpeg(), ctv.TimeTo.ToFFmpeg(),
+                    "", "", 0, null);
+
+
+
+
+
                 lblStatus.Content = $"Injecting {ctv.FileName} part {ctv._CutNo}";
             }
             catch (Exception ex)

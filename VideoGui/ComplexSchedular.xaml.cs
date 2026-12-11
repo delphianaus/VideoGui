@@ -257,9 +257,33 @@ namespace VideoGui
                             List<string> timespans = time.Split("-").ToList();
                             TimeSpan Start = timespans.FirstOrDefault().FromStrToTimeSpan();
                             TimeSpan End = timespans.LastOrDefault().FromStrToTimeSpan() - Start;
-                            DoAddRecord?.Invoke(false, false, false, true, false, false, false, 0, true, false, false, false,
+                            /*
+                              AddRecordDelegate(bool IsXMLSource,bool ISFILESRC,
+                  bool IsElapsed, bool Is720P, 
+                  bool IsMovie, bool IsYouTube,bool IsShorts, 
+                  int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode,
+                  bool IsDeleteMonitored, bool IsPersistantSource, 
+                  bool IsAdobe, string textstart, 
+                  string textduration, 
+                  string sourcedirectory,
+                  string destFilename, 
+                  Nullable<DateTime> twitchschedule = null, 
+                  string RTMP = "", 
+                  bool IsTwichStream = false, 
+                  bool IsMuxed = false, 
+                  string MuxData = ""); 
+                              
+                             DoAddRecord?.Invoke(false, false, false, true, 
+                                 false, false, false, 0, true, false, false, false,
                                  true, Start.ToFFmpeg(), End.ToFFmpeg(), txtsrcdir.Text,
-                                 txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}");
+                                 txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}");*/
+
+                            DoAddRecord?.Invoke(txtsrcdir.Text,
+                                 txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}",
+                                 false, false, false, true, false, false, false, true,
+                                 true, false, false, 0, Start.ToFFmpeg(), End.ToFFmpeg(),
+                                 "", "", 0, null);
+
                         }
                     }
                 }
@@ -930,7 +954,27 @@ namespace VideoGui
                 bool IsAdobe = txtdestdir.Text.ToLower() == adobedir.ToLower();
                 Nullable<DateTime> twitchdata = null;
                 twitchdata = (ReleaseDate.Value.HasValue) ? ReleaseDate.Value.Value : null;
-                DoAddRecord?.Invoke(false,
+                /*
+                  AddRecordDelegate(bool IsXMLSource,bool ISFILESRC,
+                  bool IsElapsed, bool Is720P, 
+                  bool IsMovie, bool IsYouTube,bool IsShorts, 
+                  int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode,
+                  bool IsDeleteMonitored, bool IsPersistantSource, 
+                  bool IsAdobe, string textstart, 
+                  string textduration, 
+                  string sourcedirectory,
+                  string destFilename, 
+                  Nullable<DateTime> twitchschedule = null, 
+                  string RTMP = "", 
+                  bool IsTwichStream = false, 
+                  bool IsMuxed = false, 
+                  string MuxData = "");
+
+                new
+
+
+                  */
+                /*DoAddRecord?.Invoke(false,
                     !tbSource.IsChecked.Value,
                     ChkElapsed.IsChecked.Value,
                     Chk720P.IsChecked.Value,
@@ -943,11 +987,26 @@ namespace VideoGui
                     chkDeleteMonitored.IsChecked.Value,
                     chkPersistantSource.IsChecked.Value,
                     IsAdobe,
-                    txtStart.Text, duration, txtsrcdir.Text,
+                    txtStart.Text, duration, 
+                    txtsrcdir.Text,
                     txtdestdir.Text + "\\" + txtFilename.Text,
-                    twitchdata, (ChkTwitch.IsChecked.Value ? RTMP : ""), 
+                    twitchdata, 
+                    (ChkTwitch.IsChecked.Value ? RTMP : ""), 
                     ChkTwitch.IsChecked.Value,
-                    ChkMuxer.IsChecked.Value, txtSelectAudio.Text);
+                    ChkMuxer.IsChecked.Value, 
+                txtSelectAudio.Text);
+                */
+                DoAddRecord?.Invoke(txtsrcdir.Text,
+                  txtdestdir.Text + "\\" + txtFilename.Text, false,
+                  !tbSource.IsChecked.Value, ChkElapsed.IsChecked.Value,
+                   Chk720P.IsChecked.Value, false, false,
+                   ChkShorts.IsChecked.Value, ChkEnableTrim.IsChecked.Value,
+                   IsAdobe, ChkTwitch.IsChecked.Value, ChkMuxer.IsChecked.Value,
+                   0, txtStart.Text, duration,
+                   (ChkTwitch.IsChecked.Value ? RTMP : ""), txtSelectAudio.Text,
+                   0, twitchdata);
+
+
 
             }
             catch (Exception ex)

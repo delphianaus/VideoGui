@@ -60,12 +60,13 @@ namespace VideoGui.Models.delegates
     public delegate void AddressUpdate(string address);
     public delegate bool NodeUpdate(string Id, string Title, string Desc, string FileName, string status, Nullable<DateTime> dateTime);
     public delegate void AddressUpdateId(string address, string id);
-    public delegate void AddRecordDelegate(bool IsXMLSource,bool ISFILESRC,bool IsElapsed, bool Is720P, 
-        bool IsMovie, bool IsYouTube,bool IsShorts, int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode,
-          bool IsDeleteMonitored, bool IsPersistantSource, bool IsAdobe, string textstart, 
-          string textduration, string sourcedirectory,string destFilename, 
-          Nullable<DateTime> twitchschedule = null, string RTMP = "", bool IsTwichStream = false, 
-          bool IsMuxed = false, string MuxData = "");
+    public delegate void AddRecordDelegate(string sourcedirectory, string destFilename,
+            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720P,
+            bool IsMovie, bool IsYouTube, bool IsShorts, bool IsTrimEncode,
+            bool IsAdobe, bool IsTwitchStream, bool ismuxed,
+            int IsCreateShorts, string textstart, string textduration,
+            string RTMP = "", string muxdata = "", int SourceFileIndex = 0,
+            Nullable<DateTime> twitchschedule = null);
     public delegate void RemoveRecordDelegate(int ID, bool Bypass = false, bool KillRecord = false);
     public delegate void SetLists(int Id);
     public delegate void GetListDelegate(int ID);

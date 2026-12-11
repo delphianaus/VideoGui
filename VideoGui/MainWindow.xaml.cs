@@ -4880,9 +4880,12 @@ namespace VideoGui
             }
         }
 
-        public int InsertRecordIntoDb(string SourceDir, bool IsTrimEncode, bool ISXMLSource, bool IsMovie, bool IsYouTube,
-              bool ISFILESRC, string DestinationFName, TimeSpan StartPos, TimeSpan Duration,
-              bool Is720p, bool IsShorts, int IsCreateShorts, bool IsEncodeTrim, bool IsCutTrim, bool IsMonitoredSource,
+        public int InsertRecordIntoDb(string SourceDir, bool IsTrimEncode, 
+              bool ISXMLSource, bool IsMovie, bool IsYouTube,
+              bool ISFILESRC, string DestinationFName, TimeSpan StartPos, 
+              TimeSpan Duration,
+              bool Is720p, bool IsShorts, int IsCreateShorts, 
+              bool IsMonitoredSource,
               bool IsPersisentJob, Nullable<DateTime> TwitchSchedule = null,
                                      string RTMP = "", bool IsTwitchStream = false, bool IsMuxed = false, string MuxData = "")
         {
@@ -4910,8 +4913,10 @@ namespace VideoGui
                 res = connectionString.ExecuteScalar(sql, [("@SRCDIR", SourceDir),
                     ("@DESTNaME", DestinationFName), ("@STARTPOS", StartPos.TotalMilliseconds),
                     ("@DUR", Duration.TotalMilliseconds), ("@IS720P", Is720p),("@ISFILESRC", ISFILESRC),
-                    ("@ISSHORTS", IsShorts), ("@ISCREATESHORTS", IsCreateShorts), ("@ISENCODETRIM", IsEncodeTrim),
-                    ("@ISCUTTRIM", IsCutTrim), ("@ISMONSRC", IsMonitoredSource),
+                    ("@ISSHORTS", IsShorts), 
+                    ("@ISCREATESHORTS", IsCreateShorts),
+                    ("@ISENCODETRIM", IsTrimEncode),
+                    ("@ISMONSRC", IsMonitoredSource),
                     ("@ISTRIMENCODE",IsTrimEncode),
                     ("@XMLFILESOURCE", ISXMLSource), ("@ISMOVIE", IsMovie),("@ISYOUTUBE",IsYouTube),
                     ("@ISPERJOB", IsPersisentJob),("@RUNID", CurrentDbId), ("@TWITCHDATE", _TwichDate),
@@ -6089,15 +6094,15 @@ namespace VideoGui
             }
         }
 
-        public void AddRecord(bool IsXMLSource, bool ISFILESRC, bool IsElapsed,
-            bool Is720P, bool IsMovie, bool IsYouTube, bool IsShorts,
-            int IsCreateShorts, bool IsTrimEncode, bool IsCutEncode,
-            bool IsDeleteMonitored, bool IsPersistantSource,
-           bool IsAdobe, string textstart, string textduration,
-           string sourcedirectory, string destFilename,
-           Nullable<DateTime> twitchschedule = null,
-           string RTMP = "", bool IsTwitchStream = false,
-           bool ismuxed = false, string muxdata = "")
+        public void AddRecord(string sourcedirectory, string destFilename,
+            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720P, 
+            bool IsMovie, bool IsYouTube,bool IsShorts,bool IsTrimEncode,
+            bool IsAdobe,  bool IsTwitchStream,bool ismuxed ,
+            int IsCreateShorts, string textstart, string textduration, 
+            string RTMP = "",string muxdata = "" , int SourceFileIndex=0,     
+            Nullable<DateTime> twitchschedule = null)
+            
+           
         {
             try
             {
@@ -6106,155 +6111,88 @@ namespace VideoGui
                 {
                     destFilename += ".mp4";
                 }
-                foreach (ComplexJobList jp in ComplexProcessingJobList.
-                    Where(record => $"{record.DestinationDirectory}\\{record.DestinationFile}" == destFilename))
+                string Title = Path.GetFileName(destFilename);
+                TimeSpan Final = TimeSpan.Zero;
+                if (!IsElapsed)
                 {
-                    found = true;
-                    jp.Is720p = Is720P;
-                    jp.IsShorts = IsShorts;
-                    jp.IsMuxed = ismuxed;
-                    jp.ISFILESRC = ISFILESRC;
-                    jp.MuxData = muxdata;
-                    jp.IsMovie = IsMovie;
-                    jp.IsXMLSource = IsXMLSource;
-                    jp.IsCreateShorts = IsCreateShorts;
-                    jp.IsPersistentJob = IsPersistantSource;
-                    jp.SourceDirectory = sourcedirectory;
-                    jp.IsDeleteMonitoredSource = IsDeleteMonitored;
-                    jp.Duration = textduration.FromStrToTimeSpan();
-                    jp.Start = textstart.FromStrToTimeSpan();
-                    jp.IsCutTrim = IsCutEncode;
-                    jp.IsEncodeTrim = IsTrimEncode;
-                    jp.IsYouTube = IsYouTube;
-                    jp.IsDownloads = false;
-                    jp.RTMP = RTMP;
-                    if (!ismuxed)
+                    TimeSpan st = textstart.FromStrToTimeSpan();
+                    TimeSpan Dur = textduration.FromStrToTimeSpan();
+                    if (st != TimeSpan.Zero && Dur != TimeSpan.Zero)
                     {
-                        jp.IsTwitchStream = IsTwitchStream;
-                        jp.TwitchSchedule = twitchschedule.Value;
-                        if (twitchschedule.HasValue && RTMP != "")
-                        {
-                            jp.IsTwitchStream = true;
-                        }
-                    }
-                    //DbEdit
-                    if (jp.Id != "")
-                    {
-                        int iddx = -1;
-                        iddx = ModifyRecordInDb(jp.Id.ToInt(), jp.IsEncodeTrim,
-                            jp.IsXMLSource, jp.IsMovie, jp.IsYouTube,
-                            jp.ISFILESRC, jp.SourceDirectory,
-                            jp.DestinationDirectory, jp.Start, jp.Duration,
-                            jp.Is720p, jp.IsShorts, jp.IsCreateShorts,
-                            jp.IsEncodeTrim, jp.IsCutTrim,
-                            jp.IsDeleteMonitoredSource,
-                            jp.IsPersistentJob, jp.IsMuxed, jp.MuxData);
-                        jp.Id = (iddx != -1) ? iddx.ToString() : jp.Id;
-                        string Title = Path.GetFileName(destFilename);
-
-                        TimeSpan Final = TimeSpan.Zero;
-                        if (!IsElapsed)
-                        {
-                            TimeSpan st = textstart.FromStrToTimeSpan();
-                            TimeSpan Dur = textduration.FromStrToTimeSpan();
-                            if (st != TimeSpan.Zero && Dur != TimeSpan.Zero)
-                            {
-                                Dur -= st;
-                                Final = Dur;
-                            }
-                            else Final = textduration.FromStrToTimeSpan();
-                        }
-                        else Final = textduration.FromStrToTimeSpan();
-
-                        JobListDetails InMemoryJob = new JobListDetails(
-                            IsTrimEncode,
-                            IsXMLSource, IsMovie, IsYouTube, false,
-                            ISFILESRC, Title, RTMP, twitchschedule,
-                             false, true,
-                            IsPersistantSource, IsAdobe, IsShorts,
-                            IsCreateShorts, sourcedirectory, ismuxed, muxdata,
-                            IsTwitchStream, true,
-                            textstart, textduration, Final
-                            != TimeSpan.Zero || ISFILESRC, destFilename);
-                        if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
-                        {
-                            ProcessingJobs.Add(InMemoryJob);
-                        }
-                    }
-                    break;
-                }
-
-                if (!found)
-                {
-                    bool Insert = false;
-                    TimeSpan Final = TimeSpan.Zero;
-                    if (!IsElapsed)
-                    {
-                        TimeSpan st = textstart.FromStrToTimeSpan();
-                        TimeSpan Dur = textduration.FromStrToTimeSpan();
-                        if (st != TimeSpan.Zero && Dur != TimeSpan.Zero)
-                        {
-                            Dur -= st;
-                            Final = Dur;
-                        }
-                        else Final = textduration.FromStrToTimeSpan();
+                        Dur -= st;
+                        Final = Dur;
                     }
                     else Final = textduration.FromStrToTimeSpan();
-                    int idx = -1;
-                    idx = InsertRecordIntoDb(sourcedirectory, IsTrimEncode,
-                        IsXMLSource,
-                        IsMovie, IsYouTube, ISFILESRC, destFilename,
-                        textstart.FromStrToTimeSpan(), Final, Is720P, IsShorts,
-                        IsCreateShorts, IsTrimEncode,
-                        IsCutEncode, IsDeleteMonitored,
-                        IsPersistantSource, twitchschedule, RTMP,
-                        IsTwitchStream, ismuxed, muxdata);
-                    if (idx != -1)
-                    {
-
-                        ComplexJobList cjl = new ComplexJobList(IsXMLSource, ISFILESRC, sourcedirectory, destFilename,
-                            textstart.FromStrToTimeSpan(), Final, Is720P, IsMovie,
-                            IsYouTube, IsShorts, IsCreateShorts,
-                            IsTrimEncode, IsCutEncode, IsDeleteMonitored,
-                            IsPersistantSource, idx, ismuxed, muxdata, false);
-                        if (RTMP != "" && twitchschedule.HasValue)
-                        {
-                            cjl.RTMP = RTMP;
-                            cjl.IsTwitchStream = true;
-                            cjl.TwitchSchedule = twitchschedule.Value;
-                        }
-                        cjl.IsTwitchStream = IsTwitchStream;
-                        ComplexProcessingJobList.Add(cjl);
-                        string TitleStr = Path.GetFileName(destFilename);
-
-                        JobListDetails InMemoryJob = new JobListDetails(
-                            IsTrimEncode,
-                            IsXMLSource, IsMovie, IsYouTube, false,
-                            ISFILESRC, TitleStr,
-                            RTMP, twitchschedule,
-                            false, true,
-                            IsPersistantSource, IsAdobe,
-                            IsShorts, IsCreateShorts,
-                            sourcedirectory, ismuxed,
-                            muxdata, IsTwitchStream, true, textduration,
-                            textduration, Final
-                            != TimeSpan.Zero || ISFILESRC, destFilename);
-
-
-                        if (InMemoryJob.GetCutList().Count > 0 || RTMP != "" || ismuxed || ISFILESRC)
-                        {
-                            ProcessingJobs.Add(InMemoryJob);
-                        }
-                    }
                 }
+                else Final = textduration.FromStrToTimeSpan();
 
+                JobListDetails InMemoryJob = new JobListDetails(
+                    IsTrimEncode, 
+                    IsXMLSource, 
+                    SourceFileIndex,
+                    IsMovie, 
+                    IsYouTube, 
+                    false,
+                    ISFILESRC, 
+                    Title, 
+                    RTMP, 
+                    twitchschedule,
+                     false,
+                     true,
+                    IsAdobe, 
+                    IsShorts,
+                    IsCreateShorts, 
+                    sourcedirectory, 
+                    ismuxed, 
+                    muxdata,
+                    IsTwitchStream, 
+                    true,
+                    textstart, 
+                    textduration, Final
+                    != TimeSpan.Zero || ISFILESRC, 
+                    destFilename);
+                if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
+                {
+                    ProcessingJobs.Add(InMemoryJob);
+                    InsertUpDateAutoInsert(InMemoryJob);
+                }
             }
             catch (Exception ex)
             {
-                ex.LogWrite(MethodBase.GetCurrentMethod().Name);
+                ex.LogWrite($"AddRecord {MethodBase.GetCurrentMethod().Name} {ex.Message}");
             }
         }
 
+        public void InsertUpDateAutoInsert(JobListDetails Job)
+        {
+            try
+            {
+                var DestFile = Job.DestMFile;
+                bool fnd = false;
+                /*
+                 
+                 */
+                foreach(var cmp in ComplexProcessingJobList.
+                    Where(s=>s.DestinationFile== DestFile))
+                {
+                    fnd = true;
+                }
+                if (!fnd)
+                {
+                   /*int id = InsertRecordIntoDb(Job.SourcePath,Job.IsTrimEncode,
+                       Job.IsXMLSource,Job.IsMovie,Job.IsYouTube,Job.ISFILESRC,
+                       Job.DestMFile,Job.StartPos,Job.EndPos,Job.Is720P,
+                       Job.IsShorts,Job.IsCreateShorts,
+                       )*/
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite($"InsertUpDateAutoInsert {MethodBase.GetCurrentMethod().Name} {ex.Message}");
+            }
+
+        }
         public string GetConectionString()
         {
             try
@@ -7396,7 +7334,7 @@ namespace VideoGui
 
                             string zprocessingfile = "";
                             List<string> PathListFFS = new List<string>();
-                            if (Job.IsMuxed)
+                            if (Job.IsMuxed || Job.Is720P || Job.IsYouTube || Job.IsMovie)
                             {
                                 zprocessingfile = Job.SourceFile;
                             }
@@ -7438,7 +7376,10 @@ namespace VideoGui
                                 DestFile = Job.DestMFile;
                             }
 
-
+                            if (Job.IsYouTube || Job.IsMovie || Job.Is720P)
+                            {
+                                DestFile += $"\\{Job.SourceFile}";
+                            }
 
 
                             LineNum = 152;
@@ -7909,7 +7850,7 @@ namespace VideoGui
 
                             (Job.IsMovie) ? DestDirectoryMovie :
                             (Job.IsYouTube) ? DestDirectoryYouTube :
-                            (Job.IsMulti) ?  Job.DestMFile :
+                            (Job.IsMulti) ? Job.DestMFile :
                             (Job.Is4KAdobe) ? DestDirectoryAdobe4K : DestDirectory720p;
 
                             DestFile = DestFile + "\\" + Job.SourceFile;
@@ -8018,7 +7959,7 @@ namespace VideoGui
                         LineNum = 43;
                         isRe = (ThreadStatsHandlerBool?.Invoke(0, Job.Id, Job.FileNoExt));
                         isOK = isRe.HasValue && isRe.Value;
-                        
+
                         LineNum = 44;
 
                         if (Job.SourcePath == "" && Job.IsXMLSource)
@@ -10287,7 +10228,7 @@ namespace VideoGui
                 }
                 lock (thisfLock)
                 {
-                    bool found = false, IsMSJ = false, IsNVM = false;
+                    bool found = false;//, IsMSJ = false, IsNVM = false;
                     int IsCreateShorts = -1;
                     foreach (var jo in ProcessingJobs.Where(jo => jo.Handle == processid.ToString()))
                     {
@@ -10297,8 +10238,7 @@ namespace VideoGui
                             jo.Complete = true;
                             jo.Progress = 100;
                         }
-                        IsNVM = jo.IsNVM;
-                        IsMSJ |= jo.IsMSJ;
+                        
                         jo.FinishedDate = DateTime.Now;
                         IsCreateShorts = jo.IsCreateShorts;
                         (jo.Processed, jo.Handle, jo.Progress, jo.InProcess, jo.Complete) = (true, "", 100, false, true);
@@ -10391,10 +10331,7 @@ namespace VideoGui
                             DeleteRecord(jo.DeletionFileHandle, true);
                             DeleteFromAutoInsertTable(jo.DeletionFileHandle);
                             InsertIntoDeletionTable(Path.GetFileName(jo.DestMFile));
-                            if (IsMSJ)
-                            {
-                                DeleteIfExists(jo.SourceFile);
-                            }
+                            
                             if (IsCreateShorts > 0)
                             {
                                 ShortsProcessors.Add(new ShortsProcessor(mdir.Replace("(shorts)", "(shorts_logo)"), DoOnNewShort,
@@ -10614,12 +10551,12 @@ namespace VideoGui
                     {
                         if (ProcessingJobs[jindex].FileNoExt == sourcefile)
                         {
-                            IsNVM = ProcessingJobs[jindex].IsNVM;
+                            //IsNVM = ProcessingJobs[jindex].IsNVM;
 
                             ID = ProcessingJobs[jindex].DeletionFileHandle;
                             SourceFileIs = ProcessingJobs[jindex].SourceFile;
                             IsSrc = ProcessingJobs[jindex].IsMulti;
-                            IsMonitoredSource = ProcessingJobs[jindex].IsNVM;
+                            //IsMonitoredSource = ProcessingJobs[jindex].IsNVM;
                             IsAdobe = ProcessingJobs[jindex].Is4KAdobe;
                             IsMovie = ProcessingJobs[jindex].IsMovie;
                             IsYouTube = ProcessingJobs[jindex].IsYouTube;
@@ -11076,7 +11013,7 @@ namespace VideoGui
                          foreach (var job in ProcessingJobs.Where(job => !job.Complete && job.Id == id))
                          {
                              (job.Handle, job.InProcess, job.Processed) = (processid.ToString(), true, false);
-                             Is1440p = job.Is1440p && job.IsInterlaced;
+                             Is1440p = job.Is1440p;
                          }
                          ThreadStatsHandler?.Invoke(0, id, _currentfile);
                      }
@@ -11629,11 +11566,7 @@ namespace VideoGui
                                     //break;
                                 }
                                 LineNum = 12;
-                                if (data.Contains("Stream") && data.Contains("Video") &&
-                                    data.Contains("yuv420p") && data.Contains("top first"))
-                                {
-                                    job.IsInterlaced = true;
-                                }
+                                
                                 LineNum = 13;
                                 if (data.Contains("Stream") && data.Contains("Audio"))
                                 {
@@ -13965,7 +13898,8 @@ namespace VideoGui
 
                 bool IsNotDownloads = Path.GetDirectoryName(SourceDir).Contains(DownloadsDir);// """DownloadsDir;
 
-                var newjob = new JobListDetails(false, IsMovie, IsYouTube, !IsNotDownloads,
+                var newjob = new JobListDetails(false, 
+                    IsMovie, IsYouTube, !IsNotDownloads,
                    false, newfile, SourceDir);
                 if (newjob.IsMulti)
                 {

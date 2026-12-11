@@ -20,7 +20,7 @@ namespace VideoGui
 {
     public class JobListDetails : INotifyPropertyChanged
     {
-        private string _RTMP = "", _ScriptFile = "",
+        private string _RTMP = "", 
             _title = "", _MultiFile = "", _fileinfo = "",
             _sourcePath = "", _handle = "",
             _VideoInfo = "", _MultiSourceDir = "",
@@ -35,7 +35,7 @@ namespace VideoGui
         private Guid _Id = Guid.NewGuid();
 
         private bool _IsTwitchStream = false, _Is5K = false,
-            _Is4kAdobe = false, _IsMSJ = false, _IsNVM = false,
+            _Is4kAdobe = false,
             _Complete = false, _ConversionStarted = false, _ProbePassed = false,
             _KeepSource = false, _IsMulti = false,
             _IsDownloads = false,
@@ -48,7 +48,8 @@ namespace VideoGui
             _Mpeg4ASP = false, _Mpeg4AVC = false, _Is1440p = false,
             _IsYouTube = false,
             _Is4K = false, _IsInterlaced = false, _ProbeStarted = false,
-            _IsMuxed = false, _ISFILESRC = false, _IsXMLSource = false, _IsMovie = false;
+            _IsMuxed = false, _ISFILESRC = false, _IsXMLSource = false, 
+            _IsMovie = false, _IsCutEncode = false;
         private FontStyle _ItemFontStyle;
         private Color _ForegroundColor;
         private int _IsCreateShorts = -1;
@@ -105,16 +106,13 @@ namespace VideoGui
         public bool KeepSource { get => _KeepSource; set { _KeepSource = value; OnPropertyChanged(); } }
         public bool Is4K { get => _Is4K; set { _Is4K = value; OnPropertyChanged(); } }
         // CET MOD
-        public bool IsNVM { get => _IsNVM; set { _IsNVM = value; OnPropertyChanged(); } }
         public bool IsMovie { get => _IsMovie; set { _IsMovie = value; OnPropertyChanged(); } }
         public bool IsYouTube { get => _IsYouTube; set { _IsYouTube = value; OnPropertyChanged(); } }
         public bool IsXMLSource { get => _IsXMLSource; set { _IsXMLSource = value; OnPropertyChanged(); } }
-        public bool IsMSJ { get => _IsMSJ; set { _IsMSJ = value; OnPropertyChanged(); } }
         public bool Is5K { get => _Is5K; set { _Is5K = value; OnPropertyChanged(); } }
         public bool IsTwitchStream { get => _IsTwitchStream; set { _IsTwitchStream = value; OnPropertyChanged(); } }
         public bool IsTwitchOut { get => _IsTwitchStream && !_twitchschedule.HasValue; set { _IsTwitchStream = _IsTwitchStream; OnPropertyChanged(); } }
         public bool IsTrimEncode { get => _IsTrimEncode; set { _IsTrimEncode = value; OnPropertyChanged(); } }
-
         public bool IsTwitchActive { get => _IsTwitchStream && _twitchschedule.HasValue; set { _IsTwitchStream = _IsTwitchStream; OnPropertyChanged(); } }
         public Nullable<DateTime> twitchschedule { get => _twitchschedule; set { _twitchschedule = value; OnPropertyChanged(); } }
         public string RTMP { get => _RTMP; set { _RTMP = value; OnPropertyChanged(); } }
@@ -141,7 +139,6 @@ namespace VideoGui
         public double TotalSeconds { get => _TotalSeconds; set { _TotalSeconds = value; OnPropertyChanged(); } }
         public string VideoInfo { get => _VideoInfo; set { _VideoInfo = value; OnPropertyChanged(); } }
 
-        public string ScriptFile { get => _ScriptFile; set { _ScriptFile = value; OnPropertyChanged(); } }
         public string SourceFile { get => _SourceFile; set { _SourceFile = value; OnPropertyChanged(); } }
         public string DestMFile { get => _DestMFile; set { _DestMFile = value; OnPropertyChanged(); } }
         public string MultiSourceDir { get => _MultiSourceDir; set { _MultiSourceDir = value; OnPropertyChanged(); } }
@@ -162,12 +159,10 @@ namespace VideoGui
 
 
 
-        public int SourceFileIndex { get => _SourceFileIndex; set { _SourceFileIndex = value; OnPropertyChanged(); } }
         public bool IsTwitchValid => IsTwitchStream && !twitchschedule.HasValue;
         public bool X264Override { get => _X264Override; set { _X264Override = value; OnPropertyChanged(); } }
         public bool ProbeLock { get => _ProbeLock; set { _ProbeLock = value; OnPropertyChanged(); } }
         public bool Is1440p { get => _Is1440p; set { _Is1440p = value; OnPropertyChanged(); } }
-        public bool IsInterlaced { get => _IsInterlaced; set { _IsInterlaced = value; OnPropertyChanged(); } }
 
         public bool Complete { get => _Complete; set { _Complete = value; OnPropertyChanged(); } }
         public bool IsMulti { get => _IsMulti; set { _IsMulti = value; OnPropertyChanged(); } }
@@ -178,6 +173,7 @@ namespace VideoGui
         public Color ForegroundColor { get => _ForegroundColor; set { _ForegroundColor = value; OnPropertyChanged(); } }
         public bool IsSkipped { get => _IsSkipped; set { _IsSkipped = value; OnPropertyChanged(); } }
         public bool ConversionStarted { get => _ConversionStarted; set { _ConversionStarted = value; OnPropertyChanged(); } }
+        public int SourceFileIndex { get => _SourceFileIndex; set { _SourceFileIndex = value; OnPropertyChanged(); } }
 
         public bool ProbeStarted { get => _ProbeStarted; set { _ProbeStarted = value; OnPropertyChanged(); } }
 
@@ -222,7 +218,7 @@ namespace VideoGui
                 var IsCutTrim = (reader["BCUTTRIM"] is Int16 _isCutTrim) ? (Int16)_isCutTrim == 1 : false;
                 long start = reader["STARTPOS"].ToString().ToInt();
                 long end = reader["DURATION"].ToString().ToInt();
-                _IsMSJ = (reader["BMONITOREDSOURCE"] is Int16 isMonitoredSource) ? (Int16)isMonitoredSource == 1 : false;
+                
                 TimeSpan ST1 = TimeSpan.FromMilliseconds(start);
                 TimeSpan Dur = TimeSpan.FromMilliseconds(end);
                 var _StartPos = ((!Is720P) && (!IsShorts)) ? TimeSpan.FromMilliseconds(start) : TimeSpan.Zero;
@@ -241,39 +237,19 @@ namespace VideoGui
                 var DestDirectoryAdobe4K = key.GetValueStr("DestDirectoryAdobe4k");
                 key?.Close();
                 Is4KAdobe = (destfname.ToLower().Contains(DestDirectoryAdobe4K.ToLower()));
-                (ProbePassed, Complete, ProbeLock, _ProbeStarted, _ConversionStarted, Processed, JobDate, MultiFile, _IsNVM) =
-                    (true, false, false, false, false, false, DateTime.Now, Title, true);
+                (ProbePassed, Complete, ProbeLock, _ProbeStarted, _ConversionStarted, Processed, JobDate, MultiFile) =
+                    (true, false, false, false, false, false, DateTime.Now, Title);
                 DeletionFileHandle = reader["ID"].ToInt();
 
 
 
                 Is4K = (Is4KAdobe) ? true : Is4K;
-                List<string> Commands = _ScriptFile.Split('|').ToList();
-                string ks = Commands.FirstOrDefault();
-                KeepSource = false;
-                if (Commands.Count > 3)
-                {
-                    KeepSource = ks.ToLower() == "true";
-                    Commands.RemoveAt(0);
-                }
-                DestMFile = Commands.FirstOrDefault();
+               
+                
                 FileExt = Path.GetExtension(DestMFile);
                 //Title = Path.GetFileNameWithoutExtension(DestMFile);
                 _IsMulti = true;
-                Commands.RemoveAt(0);
-                string sourceDir = Commands.FirstOrDefault();
-                MultiSourceDir = sourceDir;
-                Commands.RemoveAt(0);
-                string ext = Commands.FirstOrDefault();
-                Commands.RemoveAt(0);
-                if ((Commands.Count >= 2) && (IsTwitchStream || IsComplexYT))
-                {
-                    StartPos = Commands.FirstOrDefault();
-                    EndPos = Commands[1].ToString();
-                    PosMode = Commands[2].ToString();
-                }
-                List<string> Files = Directory.EnumerateFiles(sourceDir, "*" + ext, SearchOption.AllDirectories).ToList();
-                ComplexCutList.AddRange(Files.Where(file => File.Exists(file)).Select(file => $"file '{file}'"));
+                //ComplexCutList.AddRange(Files.Where(file => File.Exists(file)).Select(file => $"file '{file}'"));
                 (_handle, X264Override, Mpeg4ASP, Mpeg4AVC, _IsInterlaced, IsSkipped) = ("", false, false, false, false, false);
                 (_Is48K, _IsAc3_2Channel, _IsAc3_6Channel) = (false, false, false);
                 ItemFontStyle = (X264Override) ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal;
@@ -285,28 +261,32 @@ namespace VideoGui
                 ex.LogWrite($"{this} {MethodBase.GetCurrentMethod().Name}");
             }
         }
-        public JobListDetails(bool _IsTrimEncode, bool _IsXMLSource,
+        public JobListDetails(bool _IsTrimEncode, 
+            bool _IsXMLSource,int _SourceFileIndex,
             bool _IsMovie, bool _IsYouTube,
             bool _IsDownloads, bool _ISFILESRC, string _Title,
             string RTMP, Nullable<DateTime> _TwitchSchedule,
-            bool _Is1440p = false, bool _Is4Kp = false, bool _ISMJS = false,
+            bool _Is1440p = false, bool _Is4Kp = false, 
             bool __Is4KAdobe = false, bool __IsShorts = false,
-            int __IsCreateShorts = 0,
+            int __IsCreateShorts = 0, 
             string _FIleInfo = "", bool __IsMuxed = false, string __muxdata = "",
             bool _IstwichStream = false, bool _KeepSource = true, string _StartPos = "",
             string _EndPos = "", bool _PosMode = false, string _destFIle = "")
         {
+            Fileinfo = "Awaiting Conversion";
             DeletionFileHandle = -1;
             IsDownloads = _IsDownloads;
             IsTrimEncode = _IsTrimEncode;
+            
             IsMovie = _IsMovie;
             IsXMLSource = _IsXMLSource;
             IsYouTube = _IsYouTube;
             ISFILESRC = _ISFILESRC;
-            (Fileinfo, Progress, Is1440p, Is4K) = (_FIleInfo, 0, _Is1440p, _Is4Kp);
-            (ProbePassed, Complete, ProbeLock, _ProbeStarted, _ConversionStarted, Processed) = (true, false, false, false, false, false);
+            (Progress, Is1440p, Is4K) = ( 0, _Is1440p, _Is4Kp);
+            (ProbePassed, Complete, ProbeLock, 
+                _ProbeStarted, _ConversionStarted, Processed) = (true, false, 
+                false, false, false, false);
             (JobDate, MultiFile) = (DateTime.Now, _Title);
-            _IsNVM = true;
             _IsMuxed = __IsMuxed;
             if (_IsMuxed) // move to constructor
             {
@@ -319,7 +299,7 @@ namespace VideoGui
             Is5K = false;
             IsTwitchStream = IsTwitchStream;
             Is4KAdobe = __Is4KAdobe;
-            _IsMSJ = _ISMJS;
+            
 
             if (RTMP != "" && _twitchschedule.HasValue)
             {
@@ -385,10 +365,8 @@ namespace VideoGui
 
         public JobListDetails(bool _IsXMLSource, bool _IsMovie, bool _IsYouTube,
             bool _IsDownloads, bool _ISFILESRC, string _Title,
-            string _SourceDir = "",
-            int _Progress = 0, bool x265Override = false,
-            bool _IsMpeg4ASP = false,
-            bool _IsMpeg4AVC = false)
+            string _SourceDir = "",int _Progress = 0, bool x265Override = false,
+            bool _IsMpeg4ASP = false,bool _IsMpeg4AVC = false)
         {
             Fileinfo = "Awaiting Conversion";
             Progress = _Progress;
@@ -411,7 +389,7 @@ namespace VideoGui
             {
                 Is4K = true;
             }
-            _IsMSJ = false;
+            
             _ConversionStarted = false;
             ProbePassed = true;
             Complete = false;
@@ -419,8 +397,8 @@ namespace VideoGui
             ProbeLock = false;
             MultiFile = "";
             _ProbeStarted = false;
-            ScriptFile = "";
-            IsNVM = false;
+           
+            //IsNVM = false;
             if (!Is1440p && !Is4K && !Is4KAdobe && !IsYouTube && !IsMovie)
             {
                 Is720P = true;
