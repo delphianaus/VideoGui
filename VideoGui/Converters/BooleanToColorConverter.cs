@@ -24,10 +24,7 @@ namespace VideoGui
             {
                 if (values[0] is IEnumerable<JobListDetails> JobList)
                 {
-                    foreach (var Job in JobList.Where(Job => Job.Title == Jobname))
-                    {
-                        colordef = Job.X264Override;
-                    }
+                    
                 }
             }
             return tag switch

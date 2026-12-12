@@ -38,7 +38,7 @@ namespace VideoGui.ffmpeg
         IConverter AddTotalFrames(int total);
         IConverter SetPreset(ConversionPreset preset);
         IConverter SetTotalTime(double _totalseconds);
-        IConverter SetVideoBitrate(string Minibitrate, string Maxbitrate, string Buffersize, VideoCodec Outputcodec, bool IsComplex, bool ComplexMode, bool IsCopy = false);
+        IConverter SetVideoBitrate(string Minibitrate, string Maxbitrate, string Buffersize, VideoCodec Outputcodec, bool IsCopy = false);
         IConverter SetVideoSyncMethod(VideoSyncMethod method);
         IConverter SetFrameRate(double frameRate);
         IConverter UseHardwareAcceleration(HardwareAccelerator hardwareAccelerator, VideoCodec decoder, VideoCodec encoder, int device = 0, int tune = 11, bool IsMuxed =false);

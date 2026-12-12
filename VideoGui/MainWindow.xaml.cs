@@ -1420,7 +1420,45 @@ namespace VideoGui
         {
             try
             {
-                if (tld is CustomParams_DataSelect cds && complexSchedular.IsLoaded)
+                if (tld is CustomParams_SetFilterString cas)
+                {
+                    xctkSetFilterString(cas.Filter, cas.FilterType, cas.FilterClassIs);
+                }
+                else if (tld is CustomParams_SetFilterAge sfaa)
+                {
+                    xctkSetFilterAge(sfaa.a, sfaa.b);
+                }
+                if (tld is CustomParams_GetFilterString cfs)
+                {
+                    return (TResult)Convert.ChangeType(GetFilterString(cfs.Filter,cfs.Active), typeof(TResult));
+                }
+                else if (tld is CustomParams_GetFilterAges cfa)
+                {
+                    return (TResult)Convert.ChangeType(GetFilterAges(), typeof(TResult));
+                }
+                else if (tld is CustomParams_DeleteRecord cdr)
+                {
+                    DeleteRecord(cdr.Id, cdr.Bypass, cdr.KillRecord);
+                }
+                else if (tld is CustomParams_InjectRecord cir)
+                {
+                    AddRecord(cir.SourceDirectory, cir.DestFileName,
+                     cir.IsXMLSource, cir.IsFileSource, cir.IsElapsed, 
+                     cir.Is720p,cir.IsShorts, cir.IsEnableTrim, cir.IsAdobe, 
+                     cir.IsTwitch, cir.IsMuxer, cir.IsCreateShorts, cir.Start, 
+                     cir.Duration, cir.RTMP, cir.MuxData, cir.SourceFileIndex,
+                     cir.TwitchData);
+                }
+                else if (tld is CustomParams_AddComplexRecord cpadc)
+                {
+                    AddRecord(cpadc.SourceDir, cpadc.DestFile,
+                        false, false, false, cpadc.Is720p, false,
+                        true, true, false, false, 0,
+                        cpadc.Start.ToFFmpeg(), cpadc.End.ToFFmpeg(),
+                        "", "");
+
+                }
+                else if (tld is CustomParams_DataSelect cds && complexSchedular.IsLoaded)
                 {
                     if (cds.Id == 0)
                     {
@@ -6095,8 +6133,9 @@ namespace VideoGui
         }
 
         public void AddRecord(string sourcedirectory, string destFilename,
-            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720P, 
-            bool IsMovie, bool IsYouTube,bool IsShorts,bool IsTrimEncode,
+            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720p,
+            //bool Is720P, bool IsMovie, bool IsYouTube, 6-8
+            bool IsShorts,bool IsTrimEncode,
             bool IsAdobe,  bool IsTwitchStream,bool ismuxed ,
             int IsCreateShorts, string textstart, string textduration, 
             string RTMP = "",string muxdata = "" , int SourceFileIndex=0,     
@@ -6127,30 +6166,11 @@ namespace VideoGui
                 else Final = textduration.FromStrToTimeSpan();
 
                 JobListDetails InMemoryJob = new JobListDetails(
-                    IsTrimEncode, 
-                    IsXMLSource, 
-                    SourceFileIndex,
-                    IsMovie, 
-                    IsYouTube, 
-                    false,
-                    ISFILESRC, 
-                    Title, 
-                    RTMP, 
-                    twitchschedule,
-                     false,
-                     true,
-                    IsAdobe, 
-                    IsShorts,
-                    IsCreateShorts, 
-                    sourcedirectory, 
-                    ismuxed, 
-                    muxdata,
-                    IsTwitchStream, 
-                    true,
-                    textstart, 
-                    textduration, Final
-                    != TimeSpan.Zero || ISFILESRC, 
-                    destFilename);
+                    IsTrimEncode, IsXMLSource, SourceFileIndex,  
+                    ISFILESRC, Title, RTMP, twitchschedule, false, true, 
+                    IsAdobe, Is720p,IsShorts, IsCreateShorts, sourcedirectory, ismuxed, 
+                    muxdata, IsTwitchStream, true, textstart, textduration, 
+                    Final != TimeSpan.Zero || ISFILESRC, destFilename);
                 if (InMemoryJob.GetCutList().Count > 0 || RTMP != "")
                 {
                     ProcessingJobs.Add(InMemoryJob);
@@ -6170,20 +6190,37 @@ namespace VideoGui
                 var DestFile = Job.DestMFile;
                 bool fnd = false;
                 /*
-                 
+                 SRCDIR VARCHAR(500),DESTFNAME VARCHAR(500),STARTPOS BIGINT,
+                 DURATION BIGINT,B720P SMALLINT,RTMP VARCHAR(250),ISYOUTUBE SMALLINT,
+                 ISTRIMENCODE SMALLINT,BSHORTS SMALLINT,BENCODETRIM SMALLINT,
+                 BCUTTRIM SMALLINT,BTWITCHSTREAM SMALLINT,TWITCHTIME TIME,
+                 BMONITOREDSOURCE SMALLINT,BPERSISTENTJOB SMALLINT, RUNID INTEGER,
+                 TWITCHDATE DATE,ISMUXED SMALLINT, MUXDATA VARCHAR(256),
+                 ISMUXED SMALLINT,ISFILESRC SMALLINT," +
+                 MUXDATA VARCHAR(256),ISXMLFILESOURCE SMALLINT,ISMOVIE SMALLINT,
+                 BCREATESHORTS SMALLINT); ";
                  */
-                foreach(var cmp in ComplexProcessingJobList.
+                foreach (var cmp in ComplexProcessingJobList.
                     Where(s=>s.DestinationFile== DestFile))
                 {
                     fnd = true;
                 }
                 if (!fnd)
                 {
-                   /*int id = InsertRecordIntoDb(Job.SourcePath,Job.IsTrimEncode,
-                       Job.IsXMLSource,Job.IsMovie,Job.IsYouTube,Job.ISFILESRC,
-                       Job.DestMFile,Job.StartPos,Job.EndPos,Job.Is720P,
-                       Job.IsShorts,Job.IsCreateShorts,
-                       )*/
+                    /*InsertRecordIntoDb(Job.SourcePath,Job.IsTrimEncode,
+                     Job.IsXMLSource,Job.IsMovie,Job.IsYouTube,Job.ISFILESRC,
+                        Job.DestMFile,Job.StartPos,Job.EndPos,Job.Is720P,
+                        Job.IsShorts,Job.IsCreateShorts,
+                        )*/
+
+                    string fnames = "", fvalues = "";
+                    string sql = $"INSERT INTO AUTOINSERT({fnames}) " +
+                        $"VALUES({fvalues}) RETURNING ID;";
+                    fnames = "SOURCEFILE,SOURCEDIRECTORY,DESTFILENAME," +
+                        "MULTISOURCEDIR,STARTPOS,ENDPOS,POSMODE," +
+                        "MUXDATA,MULTIFILE,FILEEXT,FILENOEXT,RTMP," +
+                        "IS4K,IS5K,IS1440P,ISADOBE,ISMUXED,ISXMLSOURCE," +
+                        "ISSHORTS,ISENCODETRIM,ISCUTTRIM,";
 
                 }
             }
@@ -7362,7 +7399,7 @@ namespace VideoGui
                             }
 
                             LineNum = 13;
-                            string DestFile = "", SourceDirectory = Job.SourcePath, sep = Job.X264Override ? "\\x264\\" : "\\";
+                            string DestFile = "", SourceDirectory = Job.SourcePath, sep = "\\";
                             DestFile =
 
                             (Job.IsTwitchValid) ? DestDirectoryTwitch :
@@ -7859,9 +7896,9 @@ namespace VideoGui
                             if (Job.IsMulti || Job.ISFILESRC || Job.IsTrimEncode || Job.IsMuxed) DestFile = Job.DestMFile;
                         }
                         LineNum = 30;
-                        string eee = "overide " + Job.X264Override.ToString();
+                       
                         LineNum = 31;
-                        if ((!Job.X264Override) && (!Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC))
+                        if (!Job.IsMulti && !Job.IsMuxed && !Job.ISFILESRC)
                         {
                             LineNum = 33;
                             string filename = Path.GetFileName(mysourcefiles);
@@ -8993,7 +9030,7 @@ namespace VideoGui
                 _X265Output = Grid1.IsChecked("X265Output");
                 key?.Close();
                 string myStrQuote = "\"";
-                (chkresized, overrider, job.InProcess) = (ResizeEnable, job.X264Override, true);
+                (chkresized, job.InProcess) = (ResizeEnable,  true);
                 Video = CheckForGraphicsCard();
                 lbAccelHW.AutoSizeLabel(Video);
                 LineNum = 1;
@@ -9806,7 +9843,7 @@ namespace VideoGui
                                                      .UseHardwareAcceleration(_GPUEncode ? HardwareAcceleration : HardwareAccelerator.software, DecoderCodec, Encoder, LockedDeviceID, IsMuxed: job.IsMuxed)
                                                      .SetVSync(VSyncEnable ? VsyncParams.vfr : VsyncParams.auto);
 
-                    if (!job.IsMuxed) conversion.SetVideoBitrate(_MinBitRate, _MaxBitRate, _BitRateBuffer, Encoder, job.IsComplex, job.ComplexMode, _isCopy);
+                    if (!job.IsMuxed) conversion.SetVideoBitrate(_MinBitRate, _MaxBitRate, _BitRateBuffer, Encoder, _isCopy);
                     LineNum = 86;
                     conversion.OnConverteringData += new ConverterOnDataEventHandler(OnConvertingEvent);
                     conversion.OnConverterProgress += new ConverterOnProgressEventHandler(OnProgressEvent);
@@ -10403,7 +10440,7 @@ namespace VideoGui
                         if (!jo.IsShorts || jo.IsMuxed || jo.IsXMLSource)
                         {
                             DoAsyncFinish(jo.FileNoExt, newdest, Totals, fs, fs2, fps,
-                             filename, jo.IsComplex, jo.IsTwitchStream, jo.IsMuxed,
+                             filename,jo.IsTwitchStream, jo.IsMuxed,
                              jo.IsXMLSource, jo.Id).ConfigureAwait(false);
                         }
                     }
@@ -10499,8 +10536,9 @@ namespace VideoGui
                 return Task.CompletedTask;
             }
         }
-        public async Task DoAsyncFinish(string sourcefile, string destfile, double TotalSeconds,
-            int fs, int fs2, string fps, string filename, bool _IsComplex,
+        public async Task DoAsyncFinish(string sourcefile, string destfile, 
+            double TotalSeconds,
+            int fs, int fs2, string fps, string filename,
             bool isTwitchStream, bool IsMuxed, bool IsXMLSource, Guid id)
         {
             try
@@ -10518,7 +10556,7 @@ namespace VideoGui
                     _TotalSeconds = (double)FileIndexer.GetDuration().TotalSeconds;
                     FileIndexer = null;
                 }
-                if ((IsMuxed || isTwitchStream || IsXMLSource) || (Math.Round(_TotalSeconds) == Math.Truncate(TotalSeconds)) || (_IsComplex) || Math.Round(TotalSeconds * 0.98) < (Math.Round(_TotalSeconds)))
+                if ((IsMuxed || isTwitchStream || IsXMLSource) || (Math.Round(_TotalSeconds) == Math.Truncate(TotalSeconds)) || Math.Round(TotalSeconds * 0.98) < (Math.Round(_TotalSeconds)))
                 {
                     Passed++;
                     lblFailpass.AutoSizeLabel(Passed.ToString() + "/" + failed.ToString());
@@ -10541,7 +10579,7 @@ namespace VideoGui
                     }
                     info = $"[{total}@{fps}fps]";
                     bool IsTwitchActive = false, KeepSource = false, Is1440p = false, IsMovie = false,
-                        IsYouTube = false, IsComplex = false,
+                        IsYouTube = false, 
                         Is4K = false, IsSrc = false, IsMulti = false, IsAdobe = false, IsDownloads = false;
                     List<string> Cuts = new List<string>();
                     string SourceFileIs = "", destmfile = "", Multifile = "", DestMFile = "", Title = "";
@@ -10577,14 +10615,11 @@ namespace VideoGui
                             KeepSource = ProcessingJobs[jindex].KeepSource;
                             Is1440p = ProcessingJobs[jindex].Is1440p;
                             Is4K = ProcessingJobs[jindex].Is4K;
-                            IsComplex = ProcessingJobs[jindex].IsComplex;
+                            
                             DestMFile = ProcessingJobs[jindex].DestMFile;
                             IsMulti = ProcessingJobs[jindex].IsMulti;
                             Title = ProcessingJobs[jindex].Title;
-                            if (IsComplex)
-                            {
-                                Cuts.AddRange(ProcessingJobs[jindex].GetCutList());
-                            }
+                        
                             if (!IsTwitchActive)
                             {
                                 if (fs2 > 0)
@@ -10722,7 +10757,7 @@ namespace VideoGui
                     failed++;
                     lblFailpass.AutoSizeLabel(Passed.ToString() + "/" + failed.ToString());
                     string destdir = ErrorDirectory + "\\" + Path.GetFileName(filename.Replace("\"", "")), sc = "";
-                    bool IsComplex = false;
+                    
                     bool Is4kAdobe = false;
                     string dfile = "";
                     bool IsAdobeEditing = false;
@@ -10732,7 +10767,7 @@ namespace VideoGui
                         {
                             Is4kAdobe = ProcessingJobs[jindex].Is4KAdobe;
                             sc = ProcessingJobs[jindex].SourceFile;
-                            IsComplex = ProcessingJobs[jindex].IsComplex;
+                            
                             IsAdobeEditing = ProcessingJobs[jindex].SourceFile.Contains(@"adobe\editing\");
                             dfile = ProcessingJobs[jindex].SourcePath;
                             if (Is4kAdobe)
@@ -13043,8 +13078,9 @@ namespace VideoGui
         {
             try
             {
-                var _complexfrm = new ComplexSchedular(InvokerHandler<object>, AddRecord, DeleteRecord, CloseDialogComplexEditor,
-                     xctkSetFilterAge, xctkSetFilterString, GetFilterAges, GetFilterString);
+                var _complexfrm = new ComplexSchedular(InvokerHandler<object>, 
+                     CloseDialogComplexEditor
+                     );
                 Hide();
                 _complexfrm.ShowDialog();
                 Show();
@@ -13807,7 +13843,7 @@ namespace VideoGui
                     {
                         if (x == lstBoxJobs.SelectedIndex)
                         {
-                            (job.X264Override, job.Processed, job.Progress, job.Handle, job.Fileinfo) = (true, false, 0, "", ""); ;
+                            (job.Processed, job.Progress, job.Handle, job.Fileinfo) = (false, 0, "", ""); ;
                             job.ForegroundColor = System.Windows.Media.Color.FromScRgb(100, 6, 186, 28);// : Color.FromArgb(100, 246, 8, 50);
                             break;
                         }
@@ -14158,7 +14194,7 @@ namespace VideoGui
                     {
                         if (info.Contains("skipped") || info.Contains("error") || info.Contains("locked") || info.Contains("allready"))
                         {
-                            (Job.X264Override, Job.Processed, Job.Progress, Job.Handle, Job.Fileinfo) = (true, false, 0, "", "");
+                            (Job.Processed, Job.Progress, Job.Handle, Job.Fileinfo) = ( false, 0, "", "");
                             Job.ForegroundColor = System.Windows.Media.Color.FromScRgb(100, 6, 186, 28);// : Color.FromArgb(100, 246, 8, 50);
                         }
                     }

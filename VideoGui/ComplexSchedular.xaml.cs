@@ -52,13 +52,13 @@ namespace VideoGui
         public int NewTextBoxId = 0;
         public string NewText = "";
         public System.Windows.Forms.Timer TextBoxUpdater;
-        public AddRecordDelegate DoAddRecord;
-        public RemoveRecordDelegate DoRemoveRecord;
-        public SetFilterAge DoSetFilterAge;
-        public SetFilterString DoSetFilterString;
-        public GetFilerString DoGetFilerString;
+      
+        
+       
+       
+        
         databasehook<object> Invoker = null;
-        public GetFilterAges DoGetFilterAges;
+       
         public Visibility deletemenuvisible = Visibility.Visible;
         public Visibility AgeFilter = Visibility.Collapsed;
         public DialogAges DialogAgesEntry = null;
@@ -90,11 +90,9 @@ namespace VideoGui
             get => (double)GetValue(DestFileNameWidthProperty);
             set => SetValue(DestFileNameWidthProperty, value);
         }
-        public ComplexSchedular(databasehook<object> _Invoker, AddRecordDelegate _AdddRecord,
-            RemoveRecordDelegate _RemoveRecord,
-            OnFinishIdObj _ComplexFinished, SetFilterAge _SetFilterAge,
-            SetFilterString _SetFilterString, GetFilterAges _GetFilterAges,
-            GetFilerString _GetFilterString)
+        public ComplexSchedular(databasehook<object> _Invoker,
+
+            OnFinishIdObj _ComplexFinished)
         {
             try
             {
@@ -102,12 +100,9 @@ namespace VideoGui
                 LastWidth = ActualWidth;
                 Invoker = _Invoker;
                 //lstSchedules.ItemsSource = data;
-                DoAddRecord = _AdddRecord;
-                DoGetFilterAges = _GetFilterAges;
-                DoRemoveRecord = _RemoveRecord;
-                DoSetFilterAge = _SetFilterAge;
-                DoSetFilterString = _SetFilterString;
-                DoGetFilerString = _GetFilterString;
+                
+                //DoSetFilterString = _SetFilterString;
+               
                 Closed += (s, e) =>
                 {
                     IsClosing = false;
@@ -278,11 +273,17 @@ namespace VideoGui
                                  true, Start.ToFFmpeg(), End.ToFFmpeg(), txtsrcdir.Text,
                                  txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}");*/
 
-                            DoAddRecord?.Invoke(txtsrcdir.Text,
-                                 txtdestdir.Text + "\\" + txtFilename.Text + $" {RecNum++}",
-                                 false, false, false, true, false, false, false, true,
-                                 true, false, false, 0, Start.ToFFmpeg(), End.ToFFmpeg(),
-                                 "", "", 0, null);
+                            /*DoAddRecord?.Invoke(txtsrcdir.Text, DestFile,
+                                 false, false,false, Chk720P.IsChecked.Value,
+                                 false,true, true, false, false, 
+                                 0, Start.ToFFmpeg(), End.ToFFmpeg(),
+                                 "", "", 0, null);*/
+                            string DestFile = $"{txtdestdir.Text}\\{txtFilename.Text} {RecNum++}";
+                            Invoker?.Invoke(this, new
+                               CustomParams_AddComplexRecord(Start, End, txtsrcdir.Text,
+                               DestFile, Chk720P.IsChecked.Value));
+
+
 
                         }
                     }
@@ -307,7 +308,8 @@ namespace VideoGui
                 if (e.Source is MenuItem mnu && mnu.DataContext is ComplexJobList item)
                 {
                     int id = item.Id.ToInt();
-                    DoRemoveRecord?.Invoke(id, false, true);
+                    Invoker?.Invoke(this, 
+                        new CustomParams_DeleteRecord(id, false, true));
                 }
             }
             catch (Exception ex)
@@ -537,11 +539,11 @@ namespace VideoGui
                                 txtsrcdir.Text = src;
                                 string fn = Path.GetFileNameWithoutExtension(txtsrcdir.Text);
                                 string ext = ".mp4";// "";
-                                string outfile = fn+ext;
+                                string outfile = fn + ext;
                                 txtFilename.Text = outfile;
                             }
                             else txtSelectAudio.Text = src;
-                            if (txtSelectAudio.Text != "" && txtsrcdir.Text != "" 
+                            if (txtSelectAudio.Text != "" && txtsrcdir.Text != ""
                                 && txtdestdir.Text != "")
                             {
                                 btnInject.IsEnabled = true;
@@ -996,16 +998,24 @@ namespace VideoGui
                     ChkMuxer.IsChecked.Value, 
                 txtSelectAudio.Text);
                 */
-                DoAddRecord?.Invoke(txtsrcdir.Text,
-                  txtdestdir.Text + "\\" + txtFilename.Text, false,
-                  !tbSource.IsChecked.Value, ChkElapsed.IsChecked.Value,
-                   Chk720P.IsChecked.Value, false, false,
-                   ChkShorts.IsChecked.Value, ChkEnableTrim.IsChecked.Value,
-                   IsAdobe, ChkTwitch.IsChecked.Value, ChkMuxer.IsChecked.Value,
-                   0, txtStart.Text, duration,
-                   (ChkTwitch.IsChecked.Value ? RTMP : ""), txtSelectAudio.Text,
-                   0, twitchdata);
-
+                bool IsXMLSource = false;
+                string sRTMP = (ChkTwitch.IsChecked.Value ? RTMP : "");
+                string DestFile = txtdestdir.Text + "\\" + txtFilename.Text;
+                /*DoAddRecord?.Invoke(txtsrcdir.Text, DestFile, IsXMLSource,
+                 !tbSource.IsChecked.Value, ChkElapsed.IsChecked.Value,
+                  Chk720P.IsChecked.Value, ChkShorts.IsChecked.Value, 
+                  ChkEnableTrim.IsChecked.Value,IsAdobe, 
+                  ChkTwitch.IsChecked.Value, ChkMuxer.IsChecked.Value, 0, 
+                     txtStart.Text, duration,sRTMP, txtSelectAudio.Text, 0, 
+                     twitchdata);*/
+                Invoker.Invoke(this, new CustomParams_InjectRecord(
+                  txtsrcdir.Text, DestFile, IsXMLSource,
+                 !tbSource.IsChecked.Value, ChkElapsed.IsChecked.Value,
+                  Chk720P.IsChecked.Value, ChkShorts.IsChecked.Value,
+                  ChkEnableTrim.IsChecked.Value, IsAdobe,
+                  ChkTwitch.IsChecked.Value, ChkMuxer.IsChecked.Value, 0,
+                     txtStart.Text, duration, sRTMP, txtSelectAudio.Text, 0,
+                     twitchdata));
 
 
             }
@@ -1030,6 +1040,11 @@ namespace VideoGui
             }
         }
 
+
+        public void DoSetFilterAge(int a, int b)
+        {
+            Invoker?.Invoke(this, new CustomParams_SetFilterAge(a, b));
+        }
         private void mnuSetAgeFilter_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -1037,7 +1052,7 @@ namespace VideoGui
                 if (DialogAgesEntry is null)
                 {
                     int min = -1, max = -1;
-                    (min, max) = (DoGetFilterAges != null) ? DoGetFilterAges.Invoke() : (min, max);
+                    (min, max) = Invoker.InvokeWithReturn<(int, int)>(this, new CustomParams_GetFilterAges());
                     DialogAgesEntry = new DialogAges("Select Age Ranges", min, max,
                         DoSetFilterAge, DialogAgesOnFinish);
                     DialogAgesEntry.ShowActivated = true;
@@ -1099,7 +1114,7 @@ namespace VideoGui
                     && key != Key.Down && key != Key.Up && key != Key.Left && key != Key.Right)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    DoSetFilterString?.Invoke(Data, FilterTypes.SourceDirectory, FilterType);
+                    Invoker.Invoke(this, new CustomParams_SetFilterString(Data, FilterTypes.SourceDirectory, FilterType));
                 }
             }
             catch (Exception ex)
@@ -1116,7 +1131,7 @@ namespace VideoGui
                     && key != Key.Down && key != Key.Up && key != Key.Left && key != Key.Right)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    DoSetFilterString?.Invoke(Data, FilterTypes.DestinationDirectory, FilterType);
+                    Invoker.Invoke(this, new CustomParams_SetFilterString(Data, FilterTypes.DestinationDirectory, FilterType));
                 }
             }
             catch (Exception ex)
@@ -1133,7 +1148,7 @@ namespace VideoGui
                     && key != Key.Down && key != Key.Up && key != Key.Left && key != Key.Right)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    DoSetFilterString?.Invoke(Data, FilterTypes.DestinationFileName, FilterType);
+                    Invoker.Invoke(this, new CustomParams_SetFilterString(Data, FilterTypes.DestinationFileName, FilterType));
                 }
             }
             catch (Exception ex)
@@ -1148,7 +1163,8 @@ namespace VideoGui
                 if (SourceDirectoryEntry is null)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    string Filter = DoGetFilerString(FilterTypes.SourceDirectory, FilterType);
+                    string Filter = Invoker?.InvokeWithReturn<string>(this, new CustomParams_GetFilterString(
+                        FilterTypes.SourceDirectory, FilterType));
                     SourceDirectoryEntry = new CustomStringEntry("Filter Source Directory", Filter, OnKeyPress_Source, SourceDirectoryEntry_OnFinish);
                     SourceDirectoryEntry.ShowActivated = true;
                     SourceDirectoryEntry.Show();
@@ -1171,7 +1187,7 @@ namespace VideoGui
                 if (DestinationDirectoryEntry is null)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    string Filter = DoGetFilerString(FilterTypes.DestinationDirectory, FilterType);
+                    string Filter = Invoker?.InvokeWithReturn<string>(this, new CustomParams_GetFilterString(FilterTypes.DestinationDirectory, FilterType));
                     DestinationDirectoryEntry = new CustomStringEntry("Filter Destination Directory", Filter,
                         OnKeyPress_DestinationDirection, DestinationDirectoryEntry_OnFinish);
                     DestinationDirectoryEntry.ShowActivated = true;
@@ -1193,7 +1209,7 @@ namespace VideoGui
                 if (DestinationFileEntry is null)
                 {
                     FilterClass FilterType = (tglflip.IsChecked.Value) ? FilterClass.Current : FilterClass.Historic;
-                    string Filter = DoGetFilerString(FilterTypes.DestinationFileName, FilterType);
+                    string Filter = Invoker?.InvokeWithReturn<string>(this, new CustomParams_GetFilterString(FilterTypes.DestinationFileName, FilterType));
                     DestinationFileEntry = new CustomStringEntry("Filter Destination File", Filter,
                         OnKeyPress_DestinationFile, DestinatinFileEntry_OnFinish);
                     DestinationFileEntry.ShowActivated = true;
@@ -1212,12 +1228,12 @@ namespace VideoGui
             if (e.OriginalSource is MenuItem mnu && mnu.DataContext is ComplexJobList item)
             {
                 int id = item.Id.ToInt();
-                DoRemoveRecord?.Invoke(id);
+                Invoker?.Invoke(this, new CustomParams_DeleteRecord(id));
             }
             if (e.OriginalSource is MenuItem mnu1 && mnu1.DataContext is ComplexJobHistory itemx)
             {
                 int id = itemx.Id.ToInt();
-                DoRemoveRecord?.Invoke(id);
+                Invoker?.Invoke(this, new CustomParams_DeleteRecord(id));
             }
         }
 
@@ -1293,7 +1309,7 @@ namespace VideoGui
                                 txtSelectAudio.Visibility = btnSelectAudio.Visibility;
                                 int wcd = IsCheckedMux ? 600 : 176;
 
-                                
+
                                 if (IsCheckedMux)
                                 {
                                     btnInject.IsEnabled = false;

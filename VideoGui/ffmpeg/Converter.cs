@@ -45,8 +45,8 @@ namespace VideoGui.ffmpeg
         private string OutputFilePath = "";
         private string _output = "";
         private VsyncParams _vsyncmode;
-        private bool _IsProbe = false, _IsComplex = false, _IsConcat = false, IsMuxed = false;
-        private string ComplexBitRate = string.Empty, MuxData = "";
+        private bool _IsProbe = false, _IsConcat = false, IsMuxed = false;
+        private string MuxData = "";
         public bool _Is1440p;
         public double detected_fps = 25.0; 
         public string detectedRes = "";
@@ -303,7 +303,7 @@ namespace VideoGui.ffmpeg
         {
             try
             {
-                if ((_IsProbe) || (_IsComplex))
+                if ((_IsProbe))
                 {
                     return null;
                 }
@@ -853,7 +853,7 @@ namespace VideoGui.ffmpeg
                                 if (bIsEncoding && (bMetaData || (vcopy || acopy)))
                                 {
                                     string ComplexFile = "";
-                                    if (_IsComplex && data.ContainsAll(new string[] { "Output", "#", "to" }))
+                                    if (data.ContainsAll(new string[] { "Output", "#", "to" }))
                                     {
                                         int idx = data.IndexOf("'");
                                         string tempf = data.Substring(idx);
@@ -872,7 +872,7 @@ namespace VideoGui.ffmpeg
                                         {
                                             string sp = data.Substring(idx + 5, idx2 - (idx + 5)).Trim();
                                             onseek = false;
-                                            ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+                                            ComplexFile = _source;
                                             ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                             if (onseek)
                                             {
@@ -910,7 +910,7 @@ namespace VideoGui.ffmpeg
 
                                     if (data.ContainsAll(new string[] { "size", "bitrate", "speed" }))
                                     {
-                                        ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+                                        ComplexFile =  _source ;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                         OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), ProcessID,Id);
                                         OnProgressEventHandler?.Invoke(Id,_dest, data);
@@ -927,7 +927,7 @@ namespace VideoGui.ffmpeg
                                             long.TryParse(frm2x, out currentframe);
                                         }
                                         int percentdone = 0;
-                                        if ((maxframes != -1) && (!_IsComplex && currentframe != -1))
+                                        if ((maxframes != -1) && (currentframe != -1))
                                         {
                                             float mx = maxframes;
                                             float pcd = (100 / mx);
@@ -950,20 +950,15 @@ namespace VideoGui.ffmpeg
                                         string frm2 = data.Substring(pos2 + 5);
                                         frm2 = frm2.Substring(0, frm2.IndexOf("bitrate")).Trim();
                                         TimeSpan.TryParse(frm2.Trim(), out Eta);
-                                        if ((maxframes == -1) && (!_IsComplex))
+                                        if (maxframes == -1)
                                         {
                                             percentdone = Convert.ToInt32(perc);
                                             if (percentdone > 100)
                                             {
                                                 percentdone = 0;
                                             }
-
-
                                         }
-                                        if (_IsComplex)
-                                        {
-                                            // findfile in DestFIle; Get Index , Get Cut , Get DUration, from time work out %
-                                        }
+                                        
 
                                         if (percf == -1)
                                         {
@@ -984,7 +979,7 @@ namespace VideoGui.ffmpeg
                                                 }
                                             }
                                         }
-                                        ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+                                        ComplexFile =  _source;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                         OnConverterProgress?.Invoke(this, ComplexFile, Math.Round(percf).ToInt(), Eta, MaxDuration, ProcessID, Id);
                                     }
@@ -1167,7 +1162,7 @@ namespace VideoGui.ffmpeg
                                 if (bIsEncoding && (bMetaData || (vcopy || acopy)))
                                 {
                                     string ComplexFile = "";
-                                    if (_IsComplex && data.ContainsAll(new string[] { "Output", "#", "to" }))
+                                    if (data.ContainsAll(new string[] { "Output", "#", "to" }))
                                     {
                                         int idx = data.IndexOf("'");
                                         string tempf = data.Substring(idx);
@@ -1186,7 +1181,7 @@ namespace VideoGui.ffmpeg
                                             if (sp.StartsWith("-"))
                                             {
                                                 onseek = false;
-                                                ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+                                                ComplexFile =  _source ;
                                                 ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                                 OnConverterOnSeek?.Invoke(this, ComplexFile, sp, ProcessID);
                                                 continue;
@@ -1212,7 +1207,7 @@ namespace VideoGui.ffmpeg
 
                                     if (data.ContainsAll(new string[] { "frame", "fps", "size", "bitrate", "speed" }))
                                     {
-                                        ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+                                        ComplexFile = _source;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                         OnConverteringData?.Invoke(this, data, ComplexFile.Replace("\"", ""), 
                                             ProcessID, Id);
@@ -1223,7 +1218,7 @@ namespace VideoGui.ffmpeg
                                         long currentframe = -1;
                                         long.TryParse(frm2x, out currentframe);
                                         int percentdone = 0;
-                                        if ((maxframes != -1) && (!_IsComplex))
+                                        if (maxframes != -1)
                                         {
                                             float mx = maxframes;
                                             float pcd = (100 / mx);
@@ -1246,7 +1241,7 @@ namespace VideoGui.ffmpeg
                                         string frm2 = data.Substring(pos2 + 5);
                                         frm2 = frm2.Substring(0, frm2.IndexOf("bitrate")).Trim();
                                         TimeSpan.TryParse(frm2.Trim(), out Eta);
-                                        if ((maxframes == -1) && (!_IsComplex))
+                                        if (maxframes == -1)
                                         {
                                             double mx = MaxDuration.TotalSeconds;
                                             if (MaxDuration.TotalSeconds > 0)
@@ -1261,11 +1256,8 @@ namespace VideoGui.ffmpeg
                                             }
                                             //else percentdone = 0;
                                         }
-                                        if (_IsComplex)
-                                        {
-                                            // findfile in DestFIle; Get Index , Get Cut , Get DUration, from time work out %
-                                        }
-                                        ComplexFile = (!_IsComplex) ? _source : ComplexFile;
+
+                                        ComplexFile = _source;
                                         ComplexFile = (MutliModeFileName != "") ? MutliModeFileName : ComplexFile;
                                         OnConverterProgress?.Invoke(this, ComplexFile, percentdone, Eta, 
                                             MaxDuration, ProcessID,Id);
@@ -1292,10 +1284,7 @@ namespace VideoGui.ffmpeg
         {
             try
             {
-                if (_IsComplex)
-                {
-                    return null;
-                }
+                
                 var result = new List<string>();
                 foreach (var parameter in _userparameters.Where(parameter => parameter.Item2 == Input))
                 {
@@ -1316,7 +1305,7 @@ namespace VideoGui.ffmpeg
             {
 
 
-                if ((_IsProbe) || (_IsComplex))
+                if (_IsProbe)
                 {
                     return null;
                 }
@@ -1435,7 +1424,7 @@ namespace VideoGui.ffmpeg
         {
             try
             {
-                if ((_IsProbe) || (_IsComplex))
+                if (_IsProbe)
                 {
                     return null;
                 }
@@ -1596,27 +1585,18 @@ namespace VideoGui.ffmpeg
         }
         public IConverter SetVideoBitrate(string Minibitrate,
           string Maxbitrate, string Buffersize, VideoCodec Outputcodec,
-          bool IsComplex, bool ComplexMode, bool IsCopy = false)
+          bool IsCopy = false)
         {
             try
             {
                 if (!IsCopy && Outputcodec != VideoCodec.svt_av1)
                 {
-                    _IsComplex = IsComplex;//-rc vbr_lat 
+                    
                     //AddParameter("-rc vbr_lat");
                     AddParameter(string.Format("-b:v {0}", Minibitrate));
                     AddParameter(string.Format("-maxrate:v {0}", Maxbitrate));
                     AddParameter(string.Format("-bufsize:v {0}", Buffersize));
-                    if (IsComplex)
-                    {
-                        ComplexBitRate = string.Format("-b:v {0}", Minibitrate);
-                        ComplexBitRate += string.Format(" -maxrate {0}", Maxbitrate);
-                        ComplexBitRate += string.Format(" -bufsize {0}", Buffersize);
-                        if (!ComplexMode)
-                        {
-                            //ComplexBitRate += " -x264opts nal-hrd=cbr:force-cfr=1";
-                        }
-                    }
+                   
                     //if (Outputcodec == VideoCodec.h264) AddParameter("-x264opts nal-hrd=cbr:force-cfr=1");
                 }
                 return this;

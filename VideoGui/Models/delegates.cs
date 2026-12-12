@@ -61,8 +61,8 @@ namespace VideoGui.Models.delegates
     public delegate bool NodeUpdate(string Id, string Title, string Desc, string FileName, string status, Nullable<DateTime> dateTime);
     public delegate void AddressUpdateId(string address, string id);
     public delegate void AddRecordDelegate(string sourcedirectory, string destFilename,
-            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720P,
-            bool IsMovie, bool IsYouTube, bool IsShorts, bool IsTrimEncode,
+            bool IsXMLSource, bool ISFILESRC, bool IsElapsed, bool Is720p,
+            bool IsShorts, bool IsTrimEncode,
             bool IsAdobe, bool IsTwitchStream, bool ismuxed,
             int IsCreateShorts, string textstart, string textduration,
             string RTMP = "", string muxdata = "", int SourceFileIndex = 0,

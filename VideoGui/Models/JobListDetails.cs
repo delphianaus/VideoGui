@@ -39,10 +39,10 @@ namespace VideoGui
             _Complete = false, _ConversionStarted = false, _ProbePassed = false,
             _KeepSource = false, _IsMulti = false,
             _IsDownloads = false,
-            _fisheye = false, _processed = false,
-            _X264Override = false, _ComplexMode = false,
+            _processed = false,
+     
             _Is720p = false, _IsTrimEncode = false,
-            _Is48K = false, _IsComplex = false, _ProbeLock = false,
+            _Is48K = false, _ProbeLock = false,
             _IsAc3_2Channel = false, _IsAc3_6Channel = false,
             _InProcess = false, _IsSkipped = false, _IsShorts = false,
             _Mpeg4ASP = false, _Mpeg4AVC = false, _Is1440p = false,
@@ -134,8 +134,6 @@ namespace VideoGui
         public bool Is720P { get => _Is720p; set { _Is720p = value; OnPropertyChanged(); } }
 
         public bool ISFILESRC { get => _ISFILESRC; set { _ISFILESRC = value; OnPropertyChanged(); } }
-        public bool ComplexMode { get => _ComplexMode; set { _ComplexMode = value; OnPropertyChanged(); } }
-        public bool IsComplex { get => _IsComplex; set { _IsComplex = value; OnPropertyChanged(); } }
         public double TotalSeconds { get => _TotalSeconds; set { _TotalSeconds = value; OnPropertyChanged(); } }
         public string VideoInfo { get => _VideoInfo; set { _VideoInfo = value; OnPropertyChanged(); } }
 
@@ -160,7 +158,6 @@ namespace VideoGui
 
 
         public bool IsTwitchValid => IsTwitchStream && !twitchschedule.HasValue;
-        public bool X264Override { get => _X264Override; set { _X264Override = value; OnPropertyChanged(); } }
         public bool ProbeLock { get => _ProbeLock; set { _ProbeLock = value; OnPropertyChanged(); } }
         public bool Is1440p { get => _Is1440p; set { _Is1440p = value; OnPropertyChanged(); } }
 
@@ -250,10 +247,10 @@ namespace VideoGui
                 //Title = Path.GetFileNameWithoutExtension(DestMFile);
                 _IsMulti = true;
                 //ComplexCutList.AddRange(Files.Where(file => File.Exists(file)).Select(file => $"file '{file}'"));
-                (_handle, X264Override, Mpeg4ASP, Mpeg4AVC, _IsInterlaced, IsSkipped) = ("", false, false, false, false, false);
+                (_handle, Mpeg4ASP, Mpeg4AVC, _IsInterlaced, IsSkipped) = ("", false, false, false, false);
                 (_Is48K, _IsAc3_2Channel, _IsAc3_6Channel) = (false, false, false);
-                ItemFontStyle = (X264Override) ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal;
-                ForegroundColor = X264Override ? Color.FromScRgb(100, 6, 186, 28) : Color.FromArgb(100, 246, 8, 50);
+                ItemFontStyle =  System.Windows.FontStyles.Normal;
+                ForegroundColor = Color.FromArgb(100, 246, 8, 50);
                 Handle = "";
             }
             catch (Exception ex)
@@ -263,11 +260,10 @@ namespace VideoGui
         }
         public JobListDetails(bool _IsTrimEncode, 
             bool _IsXMLSource,int _SourceFileIndex,
-            bool _IsMovie, bool _IsYouTube,
-            bool _IsDownloads, bool _ISFILESRC, string _Title,
+            bool _ISFILESRC, string _Title,
             string RTMP, Nullable<DateTime> _TwitchSchedule,
             bool _Is1440p = false, bool _Is4Kp = false, 
-            bool __Is4KAdobe = false, bool __IsShorts = false,
+            bool __Is4KAdobe = false, bool _is720p=false,bool __IsShorts = false,
             int __IsCreateShorts = 0, 
             string _FIleInfo = "", bool __IsMuxed = false, string __muxdata = "",
             bool _IstwichStream = false, bool _KeepSource = true, string _StartPos = "",
@@ -275,12 +271,12 @@ namespace VideoGui
         {
             Fileinfo = "Awaiting Conversion";
             DeletionFileHandle = -1;
-            IsDownloads = _IsDownloads;
+           
             IsTrimEncode = _IsTrimEncode;
-            
-            IsMovie = _IsMovie;
+            Is720P = _Is720p;
+           
             IsXMLSource = _IsXMLSource;
-            IsYouTube = _IsYouTube;
+            
             ISFILESRC = _ISFILESRC;
             (Progress, Is1440p, Is4K) = ( 0, _Is1440p, _Is4Kp);
             (ProbePassed, Complete, ProbeLock, 
@@ -350,10 +346,10 @@ namespace VideoGui
                 }
             }
             _handle = "";
-            (X264Override, Mpeg4ASP, Mpeg4AVC, _IsInterlaced, IsSkipped) = (false, false, false, false, false);
+            ( Mpeg4ASP, Mpeg4AVC, _IsInterlaced, IsSkipped) = (false, false, false, false);
             (_Is48K, _IsAc3_2Channel, _IsAc3_6Channel) = (false, false, false);
-            ItemFontStyle = (X264Override) ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal;
-            ForegroundColor = X264Override ? Color.FromScRgb(100, 6, 186, 28) : Color.FromArgb(100, 246, 8, 50);
+            ItemFontStyle =  System.Windows.FontStyles.Normal;
+            ForegroundColor = Color.FromArgb(100, 246, 8, 50);
             if (ISFILESRC)
             {
                 Title = Path.GetFileNameWithoutExtension(MultiSourceDir);
@@ -365,7 +361,7 @@ namespace VideoGui
 
         public JobListDetails(bool _IsXMLSource, bool _IsMovie, bool _IsYouTube,
             bool _IsDownloads, bool _ISFILESRC, string _Title,
-            string _SourceDir = "",int _Progress = 0, bool x265Override = false,
+            string _SourceDir = "",int _Progress = 0, 
             bool _IsMpeg4ASP = false,bool _IsMpeg4AVC = false)
         {
             Fileinfo = "Awaiting Conversion";
@@ -415,7 +411,7 @@ namespace VideoGui
             Title = System.IO.Path.GetFileNameWithoutExtension(_Title);
             FileNoExt = System.IO.Path.GetFileNameWithoutExtension(_Title);
             FileExt = System.IO.Path.GetExtension(_Title);
-            X264Override = x265Override;
+            
             Mpeg4ASP = _IsMpeg4ASP;
             Mpeg4AVC = _IsMpeg4AVC;
             _IsMulti = false;
@@ -426,8 +422,8 @@ namespace VideoGui
             _IsAc3_6Channel = false;
 
             _handle = "";
-            ItemFontStyle = (X264Override) ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal;
-            ForegroundColor = X264Override ? Color.FromScRgb(100, 6, 186, 28) : Color.FromArgb(100, 246, 8, 50);
+            ItemFontStyle =  System.Windows.FontStyles.Normal;
+            ForegroundColor = Color.FromArgb(100, 246, 8, 50);
 
         }
 

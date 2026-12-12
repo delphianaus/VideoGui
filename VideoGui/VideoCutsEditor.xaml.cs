@@ -822,7 +822,7 @@ namespace VideoGui
                 */
                 DoAddRecord?.Invoke(tbSource.IsChecked.Value ? txtsrcdir.Text :
                     Path.GetDirectoryName(XML_Filename), fname,
-                    !tbSource.IsChecked.Value, true, true, false, false, false,
+                    !tbSource.IsChecked.Value, true, true, false, 
                     false, true, true, chkExportForTwitch.IsChecked.Value,
                     false, -1, ctv.TimeFrom.ToFFmpeg(), ctv.TimeTo.ToFFmpeg(),
                     "", "", 0, null);

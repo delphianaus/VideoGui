@@ -1,12 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Security.Permissions;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Markup;
 using VideoGui.Models.delegates;
 using Windows.ApplicationModel.Background;
 
@@ -589,15 +593,136 @@ namespace VideoGui.Models
             Id = _Id;
         }
     }
+    public class CustomParams_AddComplexRecord
+    {
+        public TimeSpan Start { get; set; } = new();
+        public TimeSpan End { get; set; } = new();
+        public string SourceDir { get; set; } = "";
+        public string DestFile { get; set; } = "";
+        public bool Is720p = false;
+        public CustomParams_AddComplexRecord(TimeSpan _Start, TimeSpan _End,
+            string _SourceDir, string _DestFile, bool _Is720p)
+        {
+            Start = _Start;
+            Is720p = _Is720p;
+            End = _End;
+            SourceDir = _SourceDir;
+            DestFile = _DestFile;
+        }
+    }
 
+    public class CustomParams_GetFilterAges
+    {
+        public CustomParams_GetFilterAges()
+        {
+
+        }
+
+    }
+
+    public class CustomParams_SetFilterString
+    {
+        public string Filter;
+        public FilterTypes FilterType;
+        public FilterClass FilterClassIs;
+
+        public CustomParams_SetFilterString(string _Filter, 
+            FilterTypes _FilterType, FilterClass _FilterClassIs)
+        {
+            Filter = _Filter;
+            FilterType = _FilterType;
+            FilterClassIs = _FilterClassIs;
+        }
+    }
+    public class CustomParams_SetFilterAge
+    {
+        public int a = 0, b = 0;
+        public CustomParams_SetFilterAge(int _a, int _b)
+        {
+            a = _a; b = _b;
+        }
+    }
+
+    public class CustomParams_GetFilterString
+    {
+        public FilterTypes Filter;
+        public FilterClass Active;
+
+        public CustomParams_GetFilterString(FilterTypes _Filter, FilterClass _Active)
+        {
+            Filter = _Filter;
+            Active = _Active;
+        }
+    }
+    public class CustomParams_DeleteRecord
+    {
+        public int Id;
+        public bool Bypass = false, KillRecord = false;
+
+        public CustomParams_DeleteRecord(int _Id, bool _ByPass = false, bool
+            _KillRecord = false)
+        {
+            Id = _Id;
+            Bypass = _ByPass;
+            KillRecord = _KillRecord;
+        }
+    }
+
+    public class CustomParams_InjectRecord
+    {
+        public string SourceDirectory = "", DestFileName = "";
+        public bool IsXMLSource = false, IsFileSource = false, IsElapsed = false,
+            Is720p = false, IsShorts = false, IsEnableTrim = false,
+            IsAdobe = false, IsTwitch = false, IsMuxer = false;
+        public int IsCreateShorts = 0;
+        public string Start = "", Duration = "", RTMP = "", MuxData = "";
+        public int SourceFileIndex = 0;
+        public Nullable<DateTime> TwitchData = null;
+
+        public CustomParams_InjectRecord(string _SourceDirectory, string _DestFileName,
+            bool _IsXMLSource, bool _IsFileSource, bool _IsElapsed, bool _Is720p,
+            bool _IsShorts, bool _IsEnableTrim, bool _IsAdobe, bool _IsTwitch,
+            bool _IsMuxer, int _IsCreateShorts, string _Start, string _Duration,
+            string _RTMP, string _MuxData, int _SourceFileIndex,
+            Nullable<DateTime> _TwitchData)
+        {
+            SourceDirectory = _SourceDirectory;
+            DestFileName = _DestFileName;
+            IsXMLSource = _IsXMLSource;
+            IsFileSource = _IsFileSource;
+            IsElapsed = _IsElapsed;
+            Is720p = _Is720p;
+            IsShorts = _IsShorts;
+            IsEnableTrim = _IsEnableTrim;
+            IsAdobe = _IsAdobe;
+            IsTwitch = _IsTwitch;
+            IsMuxer = _IsMuxer;
+            IsCreateShorts = _IsCreateShorts;
+            Start = _Start;
+            Duration = _Duration;
+            RTMP = _RTMP;
+            MuxData = _MuxData;
+            SourceFileIndex = _SourceFileIndex;
+            TwitchData = _TwitchData;
+
+
+        }
+
+
+
+
+
+
+
+    }
     public class CustomParams_Init_Shorts_Scheduler
     {
-      
 
-        
+
+
         public CustomParams_Init_Shorts_Scheduler()
         {
-            
+
         }
     }
 
