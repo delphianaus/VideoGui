@@ -2100,15 +2100,15 @@ namespace VideoGui
                     Invoker?.Invoke(this, r);
                 }
 
-                /*
-                               Invoker?.Invoke(this, new CustomParams_Encypt("justin@smythconsulting.net","automation02"));
-                               Invoker?.Invoke(this, new CustomParams_Encypt("%#A276aNiN#L7U@r","automation01"));
 
-                                string user = Invoker?.InvokeWithReturn<string>(this,
-                                  new CustomParams_GetEncypt("automation02")) ?? "";
-                                string pwd=Invoker?.InvokeWithReturn<string>(this,
-                                  new CustomParams_GetEncypt("automation01")) ?? "";
-                */
+                //Invoker?.Invoke(this, new CustomParams_Encypt("justin@smythconsulting.net", "automation02"));
+                Invoker?.Invoke(this, new CustomParams_Encypt("rBncNhW%Nwox%9", "automation01"));
+
+               // string user = Invoker?.InvokeWithReturn<string>(this,
+               //   new CustomParams_GetEncypt("automation02")) ?? "";
+                string pwd = Invoker?.InvokeWithReturn<string>(this,
+                  new CustomParams_GetEncypt("automation01")) ?? "";
+
 
                 wv2.CoreWebView2InitializationCompleted += (sender, args) =>
             {

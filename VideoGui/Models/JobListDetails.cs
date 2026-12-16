@@ -15,6 +15,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using VideoGui.Models.delegates;
+using Windows.Security.Isolation;
 
 namespace VideoGui
 {
@@ -265,32 +266,38 @@ namespace VideoGui
             bool _Is1440p = false, bool _Is4Kp = false, 
             bool __Is4KAdobe = false, bool _is720p=false,bool __IsShorts = false,
             int __IsCreateShorts = 0, 
-            string _FIleInfo = "", bool __IsMuxed = false, string __muxdata = "",
+            string _FileInfo = "", bool __IsMuxed = false, string __muxdata = "",
             bool _IstwichStream = false, bool _KeepSource = true, string _StartPos = "",
             string _EndPos = "", bool _PosMode = false, string _destFIle = "")
         {
-            Fileinfo = "Awaiting Conversion";
-            DeletionFileHandle = -1;
            
+            DeletionFileHandle = -1;
+            SourceFile = _FileInfo;
             IsTrimEncode = _IsTrimEncode;
             Is720P = _Is720p;
-           
+            DestMFile = _destFIle;
             IsXMLSource = _IsXMLSource;
-            
+            _IsMulti = (_IsXMLSource|| _IsShorts || _IsTrimEncode || _IsCutEncode) || (true && !IsMuxed);
             ISFILESRC = _ISFILESRC;
             (Progress, Is1440p, Is4K) = ( 0, _Is1440p, _Is4Kp);
             (ProbePassed, Complete, ProbeLock, 
                 _ProbeStarted, _ConversionStarted, Processed) = (true, false, 
                 false, false, false, false);
             (JobDate, MultiFile) = (DateTime.Now, _Title);
-            _IsMuxed = __IsMuxed;
-            if (_IsMuxed) // move to constructor
+            _IsMuxed = __IsMuxed; 
+            string sourceDir = IsMulti ? SourceFile : Path.GetDirectoryName(SourceFile);
+            MultiSourceDir = sourceDir;
+            if (_IsMuxed|| IsShorts) // move to constructor
             {
                 Title = MultiFile;
                 FileExt = Path.GetExtension(DestMFile);
-                SourcePath = Path.GetDirectoryName(_fileinfo);
+                SourcePath = Path.GetDirectoryName(IsShorts ? SourceFile:_FileInfo);
+                MultiSourceDir = SourcePath;
             }
-            FileNoExt = Path.GetFileNameWithoutExtension(_fileinfo);
+            else SourcePath = sourceDir;
+                FileNoExt = Path.GetFileNameWithoutExtension(IsMulti ? DestMFile: _fileinfo);
+            FileExt = Path.GetExtension(IsMulti ? DestMFile: _FileInfo);
+
             MuxData = __muxdata;
             Is5K = false;
             IsTwitchStream = IsTwitchStream;
@@ -304,27 +311,26 @@ namespace VideoGui
                 twitchschedule = _twitchschedule.Value;
             }
 
-
+           
             _ISFILESRC = _ISFILESRC;
             IsShorts = __IsShorts;
             IsCreateShorts = _IsCreateShorts;
-            Is4K = Is4KAdobe;
+            _Is4kAdobe = Is4KAdobe;
             KeepSource = _KeepSource;
-            SourceFile = _FIleInfo;
+            
            
-            DestMFile = _destFIle;
-            FileExt = Path.GetExtension(_FIleInfo);
+           
+           
             if (_IsMuxed) // move to constructor
             {
                 Title = MultiFile;
 
             }
             else Title = Path.GetFileNameWithoutExtension(DestMFile);
-            _IsMulti = true && !IsMuxed;
+            
 
-            string sourceDir = IsMulti ? SourceFile : Path.GetDirectoryName(SourceFile);
-            MultiSourceDir = sourceDir;
-            SourcePath = sourceDir;
+            
+            
             if (_PosMode)
             {
                 StartPos = _StartPos;
@@ -356,7 +362,7 @@ namespace VideoGui
                 SourcePath = Path.GetDirectoryName(MultiSourceDir);
                 IsMulti = false;
             }
-            
+            Fileinfo = "Awaiting Conversion";
         }
 
         public JobListDetails(bool _IsXMLSource, bool _IsMovie, bool _IsYouTube,

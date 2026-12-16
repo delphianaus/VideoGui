@@ -75,6 +75,18 @@ namespace VideoGui.Models
                 {
                     Id = (idx != -1) ? idx.ToString() : "";
                 }
+
+                /* "SOURCEFILE VARCHAR(255),DESTFILE VARCHAR(255),IS1440P SMALLINT,"+
+                             "SOURCEPATH VARCHAR(255),MULTIFILE VARCHAR(255),IS4K SMALLINT,"+
+                             "MULTISOURCEDIR VARCHAR(255),STARTPOS VARCHAR(16),ISSHORTS SMALLINT,"+
+                             "DURATION VARCHAR(16),TITLE VARCHAR(255),ISMUXED SMALLINT,"+
+                             "VIDEOINFO VARCHAR(255),MUXDATA VARCHAR(255),IS5K SMALLINT,"+
+                             "FILEEXT VARCHAR(16),FILENOEXT VARCHAR(255),IS720P SMALLINT,"+
+                             "POSMODE VARCHAR(100),RTMP VARCHAR(255),ISADOBE SMALLINT,ISMULTI SMALLINT,"+
+                             "ISTRIMENCODE SMALLINT,ISCUTENCODE SMALLINT,SOURCEFILEINDEX SMALLINT" +
+                             "ISCREATESHORTS SMALLINT,ISXMLSOURCE SMALLINT,ISELAPSED SMALLINT," +
+                             "KEEPSOURCE SMALLINT,ISFILESOURCE SMALLINT,ISTWITCHSTREAM SMALLINT,"+
+                             "ISTWITCHOUT SMALLINT,ISTWITCHVALID SMALLINT,ISTWITCHACTIVE SMALLINT)";*/
                 IsEncodeTrim = (reader["BENCODETRIM"] is Int16 isEncodeTrim) ? (Int16)isEncodeTrim == 1 : false;
                 IsCutTrim = (reader["BCUTTRIM"] is Int16 isCutTrim) ? isCutTrim == 1 : false;
                 IsDeleteMonitoredSource = (reader["BMONITOREDSOURCE"] is Int16 isMonitoredSource) ? (Int16)isMonitoredSource == 1 : false;

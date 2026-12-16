@@ -2013,7 +2013,39 @@ namespace VideoGui
                 ex.LogWrite(" ToInt()  " + MethodBase.GetCurrentMethod().Name);
                 return def;
             }
+        }
+        public static string ToStr(this object obj, string def = "")
+        {
+            try
+            {
+                if (obj is string r)
+                {
+                    return r;
+                }
+                else return def;
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite(" ToBool()  " + MethodBase.GetCurrentMethod().Name);
+                return def;
+            }
+        }
 
+        public static bool ToBool(this object obj, bool def=false)
+        {
+            try
+            {
+                if ((obj != null) && int.TryParse(obj.ToString(), out int result))
+                {
+                    return result==1;
+                }
+                else return def;
+            }
+            catch (Exception ex)
+            {
+                ex.LogWrite(" ToBool()  " + MethodBase.GetCurrentMethod().Name);
+                return def;
+            }
         }
         public static int ToInt(this double obj)
         {

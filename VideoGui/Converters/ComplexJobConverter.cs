@@ -36,7 +36,7 @@ namespace VideoGui
                         {
                             case 1:
                                 {
-                                    List<string> Sources = cpi1.SourceDirectory.Split("\\").ToList();
+                                    List<string> Sources = cpi1.SourceFile.Split("\\").ToList();
                                     returnvalue = Sources.LastOrDefault();
                                     break;
                                 }
@@ -47,11 +47,11 @@ namespace VideoGui
                                 }
                             case 3:
                                 {
-                                    if ((cpi1.Start == TimeSpan.Zero) || (cpi1.Is720p) || (cpi1.IsShorts))
+                                    if ((cpi1.StartPos == TimeSpan.Zero) || (cpi1.Is720p) || (cpi1.IsShorts))
                                     {
                                         returnvalue = "";
                                     }
-                                    else returnvalue = cpi1.Start.ToFFmpeg().Replace(".000", "");
+                                    else returnvalue = cpi1.StartPos.ToFFmpeg().Replace(".000", "");
                                     break;
                                 }
                             case 4:
@@ -93,12 +93,12 @@ namespace VideoGui
                                 }
                             case 10:
                                 {
-                                    ischecked = cpi1.IsDeleteMonitoredSource;
+                                   // ischecked = cpi1.IsDeleteMonitoredSource;
                                     break;
                                 }
                             case 11:
                                 {
-                                    ischecked = cpi1.IsPersistentJob;
+                                //    ischecked = cpi1.IsPersistentJob;
                                     break;
                                 }
 

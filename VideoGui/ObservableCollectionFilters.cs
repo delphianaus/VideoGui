@@ -411,7 +411,7 @@ namespace VideoGui
                 {
                     if (e.Item is ComplexJobList cjh)
                     {
-                        e.Accepted = cjh.SourceDirectory.IfContains(CurrentContainsSourceDirectory) &&
+                        e.Accepted = cjh.SourceFile.IfContains(CurrentContainsSourceDirectory) &&
                              cjh.DestinationDirectory.IfContains(CurrentContainsPath) &&
                              cjh.DestinationFile.IfContains(CurrentContainsFileName);
                     }

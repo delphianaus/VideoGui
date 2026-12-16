@@ -761,9 +761,9 @@ namespace VideoGui
                     ChkEnableTrim.IsChecked = item2.IsEncodeTrim;
                     //ComboShortType.SelectedIndex = item2.IsCreateShorts;
                     ChkCut.IsChecked = item2.IsCutTrim;
-                    chkDeleteMonitored.IsChecked = item2.IsDeleteMonitoredSource;
-                    chkPersistantSource.IsChecked = item2.IsPersistentJob;
-                    txtsrcdir.Text = item2.SourceDirectory;
+                   // chkDeleteMonitored.IsChecked = item2.IsDeleteMonitoredSource;
+                  //  chkPersistantSource.IsChecked = item2.IsPersistentJob;
+                  //  txtsrcdir.Text = item2.SourceDirectory;
                     txtdestdir.Text = item2.DestinationDirectory;
                     txtFilename.Text = item2.Filename.Replace(".mp4", "");
                     ReleaseDate.Value = item2.TwitchSchedule;
@@ -777,7 +777,7 @@ namespace VideoGui
                     {
                         SetEditboxes(false);
                     }
-                    txtStart.Text = item2.Start.ToFFmpeg().Replace(".000", "");
+                    txtStart.Text = item2.StartPos.ToFFmpeg().Replace(".000", "");
                     bool Insert = false;
                     TimeSpan Final = TimeSpan.Zero;
                     RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);
@@ -810,9 +810,9 @@ namespace VideoGui
                     ChkEnableTrim.IsChecked = item.IsEncodeTrim;
                     ChkShorts.IsChecked = item.IsShorts;
                     ChkCut.IsChecked = item.IsCutTrim;
-                    chkDeleteMonitored.IsChecked = item.IsDeleteMonitoredSource;
-                    chkPersistantSource.IsChecked = item.IsPersistentJob;
-                    txtsrcdir.Text = item.SourceDirectory;
+                    //chkDeleteMonitored.IsChecked = item.IsDeleteMonitoredSource;
+                    //chkPersistantSource.IsChecked = item.IsPersistentJob;
+                    txtsrcdir.Text = item.SourceFile;
                     txtdestdir.Text = item.DestinationDirectory;
                     txtFilename.Text = item.Filename.Replace(".mp4", "");
                     ReleaseDate.Value = item.TwitchSchedule;
@@ -826,7 +826,7 @@ namespace VideoGui
                     {
                         SetEditboxes(false);
                     }
-                    txtStart.Text = item.Start.ToFFmpeg().Replace(".000", "");
+                    txtStart.Text = item.StartPos.ToFFmpeg().Replace(".000", "");
                     bool Insert = false;
                     TimeSpan Final = TimeSpan.Zero;
                     RegistryKey key = "SOFTWARE\\VideoProcessor".OpenSubKey(Registry.CurrentUser);

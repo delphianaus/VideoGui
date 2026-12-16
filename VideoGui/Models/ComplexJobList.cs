@@ -1,4 +1,5 @@
 ﻿using FirebirdSql.Data.FirebirdClient;
+using Google.Apis.YouTube.v3.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,20 +16,21 @@ namespace VideoGui.Models
 {
     public class ComplexJobList : INotifyPropertyChanged
     {
-        private TimeSpan _Start, _Duration;
-        private string _RTMP, _SourceDirectory, _DestinationDirectory, _Filename;
-        private bool _IsXMLSource, _IsTwitchStream, _Is720p, _bIsMovie,_IsShorts, 
-               _IsCutTrim, _IsEncodeTrim, _ISFILESRC, _IsYouTube,
-              _IsDeleteMonitoredSource, _IsDownloads, _IsPersistentJob, _IsLocked, _IsMuxed;
+        private TimeSpan _StartPos, _Duration;
+        private string _RTMP, _SOURCEPATH, _DestinationDirectory, _Filename, _FileExt, _FileNoEXt,
+            _PosMode, _MultiFIle, _MultiSourceDir, _Title, _VideoInfo;
+        private bool _IsXMLSource, _IsTwitchStream, _Is720p, _IsKeepSource, _IsAdobe, _IsTwitchValid,
+               _Is4K, _Is5K, _IsMulti, _IsShorts, _Is1440p, _IsElapsed, _IsFileSource,
+               _IsCutTrim, _IsEncodeTrim, _IsMuxed, _IsTwitchOut, _IsTwitchActive;
         private string _Id, _MuxData;
         private Nullable<DateTime> _TwitchSchedule;
-        private int _IsCreateShorts = -1;
+        private int _IsCreateShorts = -1, _SourceFileIndex;
 
 
         public string Id { get => _Id; set { _Id = value; OnPropertyChanged(); } }
-        public TimeSpan Start { get => _Start; set { _Start = value; OnPropertyChanged(); } }
+        public TimeSpan StartPos { get => _StartPos; set { _StartPos = value; OnPropertyChanged(); } }
         public TimeSpan Duration { get => _Duration; set { _Duration = value; OnPropertyChanged(); } }
-        public string SourceDirectory { get => _SourceDirectory; set { _SourceDirectory = value; OnPropertyChanged(); } }
+        public string SourcePath{ get => _SOURCEPATH; set { _SOURCEPATH = value; OnPropertyChanged(); } }
         public string MuxData { get => _MuxData; set { _MuxData = value; OnPropertyChanged(); } }
         public string DestinationDirectory { get => _DestinationDirectory; set { _DestinationDirectory = value; OnPropertyChanged(); } }
         public string Filename { get => _Filename; set { _Filename = value; OnPropertyChanged(); } }
@@ -37,11 +39,10 @@ namespace VideoGui.Models
 
         public string DestinationFile { get => _DestinationDirectory + "\\" + _Filename; set { _Filename = _Filename; OnPropertyChanged(); } }
 
-        public string _SRC = "", _DEST = "", _Times = "", _ProceessingType = "", _ProcessingActions = "", _RecordAge = "";
+        public string _SOURCEFILE = "", _DESTFILE = "", _Times = "", _ProceessingType = "", _ProcessingActions = "", _RecordAge = "";
 
-        public string SRC { get => _SRC; set { _SRC = value; OnPropertyChanged(); } }
-        public string DEST { get => _DEST; set { _DEST = value; OnPropertyChanged(); } }
-
+        public string SourceFile { get => _SOURCEFILE; set { _SOURCEFILE = value; OnPropertyChanged(); } }
+        public string VideoInfo { get => _VideoInfo; set { _VideoInfo = value; OnPropertyChanged(); } }
 
         public string Times { get => _Times; set { _Times = value; OnPropertyChanged(); } }
 
@@ -51,22 +52,38 @@ namespace VideoGui.Models
         public string RecordAge { get => _RecordAge; set { _RecordAge = value; OnPropertyChanged(); } }
         public string RTMP { get => _RTMP; set { _RTMP = value; OnPropertyChanged(); } }
 
+        public string FileNoExt { get => _FileNoEXt; set { _FileNoEXt = value; OnPropertyChanged(); } }
+        public string FileExt { get => _FileExt; set { _FileExt = value; OnPropertyChanged(); } }
+        public int SourceFileIndex { get => _SourceFileIndex; set { _SourceFileIndex = value; OnPropertyChanged(); } }
+
+        public string PosMode { get => _PosMode; set { _PosMode = value; OnPropertyChanged(); } }
+        public string MultiFile { get => _MultiFIle; set { _MultiFIle = value; OnPropertyChanged(); } }
+
+        public string Title { get => _Title; set { _Title = value; OnPropertyChanged(); } }
+        public string MultiSourceDir { get => _MultiSourceDir; set { _MultiSourceDir = value; OnPropertyChanged(); } }
+
         public bool IsMuxed { get => _IsMuxed; set { _IsMuxed = value; OnPropertyChanged(); } }
         public bool IsXMLSource { get => _IsXMLSource; set { _IsXMLSource = value; OnPropertyChanged(); } }
         public bool IsTwitchStream { get => _IsTwitchStream; set { _IsTwitchStream = value; OnPropertyChanged(); } }
-        public bool IsLocked { get => _IsLocked; set { _IsLocked = value; OnPropertyChanged(); } }
         public bool Is720p { get => _Is720p; set { _Is720p = value; OnPropertyChanged(); } }
-
+        public bool Is1440p { get => _Is1440p; set { _Is1440p = value; OnPropertyChanged(); } }
+        public bool IsElapsed { get => _IsElapsed; set { _IsElapsed = value; OnPropertyChanged(); } }
         public bool IsShorts { get => _IsShorts; set { _IsShorts = value; OnPropertyChanged(); } }
-        public bool ISFILESRC { get => _ISFILESRC; set { _ISFILESRC = value; OnPropertyChanged(); } }
-        public bool IsDownloads { get => _IsDownloads; set { _IsDownloads = value; OnPropertyChanged(); } }
-        public bool IsMovie { get => _bIsMovie; set { _bIsMovie = value; OnPropertyChanged(); } }
-        public bool IsYouTube { get => _IsYouTube; set { _IsYouTube = value; OnPropertyChanged(); } }
+        public bool IsFileSource { get => _IsFileSource; set { _IsFileSource = value; OnPropertyChanged(); } }
+        public bool Is4K { get => _Is4K; set { _Is4K = value; OnPropertyChanged(); } }
+        public bool Is5k { get => _Is5K; set { _Is5K = value; OnPropertyChanged(); } }
+        public bool IsMulti { get => _IsMulti; set { _IsMulti = value; OnPropertyChanged(); } }
         public int IsCreateShorts { get => _IsCreateShorts; set { _IsCreateShorts = value; OnPropertyChanged(); } }
         public bool IsCutTrim { get => _IsCutTrim; set { _IsCutTrim = value; OnPropertyChanged(); } }
+
+        public bool IskeepSource { get => _IsKeepSource; set { _IsKeepSource = value; OnPropertyChanged(); } }
+        public bool IsAdobe { get => _IsAdobe; set { _IsAdobe = value; OnPropertyChanged(); } }
+
+        public bool IsTwitchOut { get => _IsTwitchOut; set { _IsTwitchOut = value; OnPropertyChanged(); } }
+        public bool IsTwitchActive { get => _IsTwitchValid; set { _IsTwitchValid = value; OnPropertyChanged(); } }
+        public bool IstwitchValid { get => _IsTwitchValid; set { _IsTwitchValid = value; OnPropertyChanged(); } }
+
         public bool IsEncodeTrim { get => _IsEncodeTrim; set { _IsEncodeTrim = value; OnPropertyChanged(); } }
-        public bool IsDeleteMonitoredSource { get => _IsDeleteMonitoredSource; set { _IsDeleteMonitoredSource = value; OnPropertyChanged(); } }
-        public bool IsPersistentJob { get => _IsPersistentJob; set { _IsPersistentJob = value; OnPropertyChanged(); } }
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string name = null)
@@ -78,32 +95,52 @@ namespace VideoGui.Models
         {
             try
             {
-                IsLocked = false;
-                IsShorts = false;
-                IsCreateShorts = -1;
-                IsCutTrim = false;
+                /*SOURCEFILE,DESTFILE,IS1440P,SOURCEPATH,MULTIFILE,
+                IS4K ,MULTISOURCEDIR ,STARTPOS,ISSHORTS,DURATION,TITLE,
+                ISMUXED,VIDEOINFO,MUXDATA,IS5K,FILEEXT ,FILENOEXT,IS720P,
+                POSMODE ,RTMP,ISADOBE,ISMULTI,ISTRIMENCODE,ISCUTENCODE,
+                SOURCEFILEINDEX,ISCREATESHORTS,ISXMLSOURCE,ISELAPSED,
+                ISKEEPSOURCE,ISFILESOURCE,ISTWITCHSTREAM.
+                TWITCHSCHEDULE_DATE,TWITCHSCHEDULE_TIME,
+                ISTWITCHOUT ,ISTWITCHVALID ,ISTWITCHACTIVE";
+                
 
-                IsEncodeTrim = false;
-                Id = reader["Id"].ToString();
-                SourceDirectory = reader["SRCDIR"].ToString();
-                var destfname = reader["DESTFNAME"].ToString();
-                DestinationDirectory = Path.GetDirectoryName(destfname);
-                Filename = Path.GetFileName(destfname);
-                IsMuxed = (reader["IsMuxed"] is Int16 _ismuxed) ? _ismuxed == 1 : false;
-                MuxData = (reader["MuxData"] is string _MuxData) ? _MuxData : "";
-                Is720p = (reader["B720P"] is Int16 _is720p) ? _is720p == 1 : false;
-                IsMovie = (reader["ISMOVIE"] is Int16 _isMovie) ? _isMovie == 1 : false;
-                IsYouTube = (reader["ISYOUTUBE"] is Int16 _isyt) ? _isyt == 1 : false;
-                ISFILESRC = (reader["ISFILESRC"] is Int16 _ISF) ? _ISF == 1 : false;
-                IsDownloads = false;
-                IsXMLSource = (reader["ISXMLFILESOURCE"] is Int16 _IsXMLSource) ? _IsXMLSource == 1 : false;
-                IsShorts = (reader["BSHORTS"] is Int16 _isShorts) ? (Int16)_isShorts == 1 : false;
-                IsCreateShorts = (reader["BCREATESHORTS"] is Int16 _isCreateShorts) ? (Int16)_isCreateShorts : -1;
-                IsEncodeTrim = (reader["BENCODETRIM"] is Int16 _isEncodeTrim) ? (Int16)_isEncodeTrim == 1 : false;
-                IsCutTrim = (reader["BCUTTRIM"] is Int16 _isCutTrim) ? (Int16)_isCutTrim == 1 : false;
-                IsDeleteMonitoredSource = (reader["BMONITOREDSOURCE"] is Int16 _isMonitoredSource) ? (Int16)_isMonitoredSource == 1 : false;
-                IsPersistentJob = (reader["BPERSISTENTJOB"] is Int16 _isPersistentJob) ? (Int16)_isPersistentJob == 1 : false;
-                IsTwitchStream = (reader["BTWITCHSTREAM"] is Int16 _isTwitchStream) ? (Int16)_isTwitchStream == 1 : false;
+                 */
+               
+                MuxData = reader["MUXDATA"].ToStr();
+                StartPos = reader["STARTPOS"].ToStr().FromFFmpegTime();
+                Duration = reader["DURATION"].ToStr().FromFFmpegTime();
+                IsFileSource = reader["ISFILESOURCE"].ToBool();
+                SourcePath = reader["SOURCEPATH"].ToStr();
+                SourceFile = reader["SOURCEFILE"].ToStr();// is string s1 ? s1 : "";
+                DestinationFile = reader["DESTFILE"].ToStr();// is string d1 ? d1 : "";
+                Is720p = reader["IS720P"].ToBool();
+                IsEncodeTrim = reader["ISTRIMENCODE"].ToBool();
+                IsCutTrim = reader["ISCUTENCODE"].ToBool();
+                IsCreateShorts = reader["ISCREATESHORTS"].ToInt();
+                IsMuxed = reader["ISMUXED"].ToBool();
+                IsShorts = reader["ISSHORTS"].ToBool();
+                IsXMLSource = reader["ISXMLSOURCE"].ToBool();
+                Is4K = reader["IS4K"].ToBool();
+                Is5k = reader["IS5K"].ToBool();
+                IsMulti = reader["ISMULTI"].ToBool();
+                Is1440p = reader["IS1440P"].ToBool();
+                IsElapsed = reader["ISELAPSED"].ToBool();
+                IskeepSource = reader["ISKEEPSOURCE"].ToBool();
+                IsAdobe = reader["ISADOBE"].ToBool();
+                IsTwitchOut = reader["ISTWITCHOUT"].ToBool();
+                IstwitchValid = reader["ISTWITCHVALID"].ToBool();
+                IsTwitchOut = reader["ISTWITCHACTIVE"].ToBool();
+                FileExt = reader["FILEEXT"].ToStr();
+                FileNoExt = reader["FILENOEXT"].ToString();
+                PosMode = reader["POSMODE"].ToStr();
+                MultiFile = reader["MULTIFILE"].ToStr();
+                VideoInfo = reader["VIDEOINFO"].ToStr();
+                SourceFileIndex = reader["SOURCEFILEINDEX"].ToInt(0);
+
+                Title = reader["TITLE"].ToStr();
+                MultiSourceDir = reader["MULTISOURCEDIR"].ToStr();
+
                 Nullable<DateTime> TwitchDateOnly = (reader["TWITCHDATE"] is DateTime _TwitchDate) ? (DateTime)_TwitchDate : null;
                 Nullable<TimeSpan> TwitchTimeSpan = (reader["TWITCHTIME"] is TimeSpan _TwitchTime) ? (TimeSpan)_TwitchTime : null;
                 TwitchSchedule = null;
@@ -116,30 +153,25 @@ namespace VideoGui.Models
                         RTMP = "";
                         TwitchSchedule = null;
                     }
-                    else RTMP = reader["RTMP"].ToString();
+                    else
+                    {
+                        IsTwitchStream = true;
+                        RTMP = reader["RTMP"].ToStr();
+                    }
                 }
-                long start = reader["STARTPOS"].ToString().ToInt();
-                long end = reader["DURATION"].ToString().ToInt();
-                //
-                TimeSpan ST1 = TimeSpan.FromMilliseconds(start);
-                TimeSpan Dur = TimeSpan.FromMilliseconds(end);
-                var stype = (IsCreateShorts == 1) ? "Short FMT " : (IsCreateShorts == 2) ? "Long FMT " : "";
-                var StartPos = ((!Is720p) && (!IsShorts)) ? TimeSpan.FromMilliseconds(start) : TimeSpan.Zero;
-                var Durationcut = ((!Is720p) && (!IsShorts)) ? TimeSpan.FromMilliseconds(end) : TimeSpan.Zero;
-                Start = StartPos != TimeSpan.Zero ? StartPos : TimeSpan.Zero;
-                Duration = Durationcut != TimeSpan.Zero ? Durationcut : TimeSpan.Zero;
+          
                 string StartTime = "", EndTime = "";
-                StartTime = (!Is720p && !IsShorts) ? Start.ToFFmpeg().Replace(".000", "") : "";
+                StartTime = (!Is720p && !IsShorts) ? StartPos.ToFFmpeg().Replace(".000", "") : "";
                 EndTime = (Duration != TimeSpan.Zero && !Is720p && !IsShorts) ? Duration.ToFFmpeg().Replace(".000", "") : "";
                 Times = (!Is720p && !IsShorts) ? $"{StartTime}-{EndTime}" : "";
+
+
+                string stype = "";
                 ProceessingType = (Is720p) ? "720p Edit File" : (IsShorts) ? "Shorts Master File" :
                     (IsCutTrim) ? "Non Encoded Trim" : (IsEncodeTrim) ? "Encoded Trim" : (IsMuxed) ? "Muxing Job" : "";
                 ProcessingActions = (IsCreateShorts > 0) ? $"Creating {stype}Shorts" : (IsShorts) ? "Creating Shorts Master" :
-                    (IsPersistentJob && IsDeleteMonitoredSource) ? "Monitored Persistent Job" :
-                    (IsPersistentJob) ? "Persistent Job" : (IsDeleteMonitoredSource) ? "Monitored Source" :
                     (IsMuxed) ? "Muxing Action" : "Standard Actions";
-                SRC = SourceDirectory.Split("\\").ToList().LastOrDefault();
-                DEST = Path.GetFileNameWithoutExtension(Filename);
+              
 
             }
             catch (Exception ex)
@@ -147,48 +179,41 @@ namespace VideoGui.Models
                 ex.LogWrite($"{this} {MethodBase.GetCurrentMethod().Name}");
             }
         }
-        public ComplexJobList(bool _IsXMLSource,bool _ISFILESRC,string srcdir, string destfname, TimeSpan StartPos, TimeSpan Durationcut,
-            bool b720p, bool _bIsMovie, bool IsYouTube,bool bShorts, int bCreateShorts, bool bEncodeTrim, bool bCutTrim, bool bMonitoredSource,
+        public ComplexJobList(bool _IsXMLSource, bool _ISFILESRC, string srcdir, string destfname, TimeSpan StartPos, TimeSpan Durationcut,
+            bool b720p, bool _bIsMovie, bool IsYouTube, bool bShorts, int bCreateShorts, bool bEncodeTrim, bool bCutTrim, bool bMonitoredSource,
             bool bPersistentJob, int id, bool _IsMuxed, string _MuxData, bool _IsDownloads)
         {
             try
             {
-                SourceDirectory = srcdir;
-                IsLocked = false;
-                IsMovie = _bIsMovie;
-                IsYouTube = _IsYouTube;
-                ISFILESRC = _ISFILESRC;
+                // = srcdir;
+                //IsLocked = false;
+               //ISFILESRC = _ISFILESRC;
                 IsXMLSource = _IsXMLSource;
                 DestinationDirectory = Path.GetDirectoryName(destfname);
                 Filename = Path.GetFileName(destfname);
-                Start = StartPos != TimeSpan.Zero ? StartPos : TimeSpan.Zero;
+                StartPos = StartPos != TimeSpan.Zero ? StartPos : TimeSpan.Zero;
                 Duration = Durationcut != TimeSpan.Zero ? Durationcut : TimeSpan.Zero;
                 Is720p = b720p;
-                IsDownloads = _IsDownloads;
                 IsMuxed = _IsMuxed;
                 MuxData = _MuxData;
                 IsShorts = bShorts;
-                RTMP = "";
+               // RTMP = "";
                 TwitchSchedule = DateTime.Now.AddYears(-500);
                 IsTwitchStream = false;
                 IsEncodeTrim = bEncodeTrim;
                 IsCutTrim = bCutTrim;
                 Id = (id != -1) ? id.ToString() : "";
-                IsDeleteMonitoredSource = bMonitoredSource;
-                IsPersistentJob = bPersistentJob;
                 IsCreateShorts = bCreateShorts;
                 string StartTime = "", EndTime = "";
-                StartTime = (!Is720p && !IsShorts) ? Start.ToFFmpeg().Replace(".000", "") : "";
+                StartTime = (!Is720p && !IsShorts) ? StartPos.ToFFmpeg().Replace(".000", "") : "";
                 EndTime = (Duration != TimeSpan.Zero && !Is720p && !IsShorts) ? Duration.ToFFmpeg().Replace(".000", "") : "";
                 Times = (!Is720p && !IsShorts) ? $"{StartTime}-{EndTime}" : "";
                 ProceessingType = (Is720p) ? "720p Edit File" : (IsShorts) ? "Shorts Master File" :
                     (IsCutTrim) ? "Non Encoded Trim" : (IsEncodeTrim) ? "Encoded Trim" : (IsMuxed) ? "Muxing Job" : "";
-                ProcessingActions = (IsPersistentJob && IsDeleteMonitoredSource) ? "Monited Persistent Job" :
-                    (IsPersistentJob) ? "Persistent Job" : (IsDeleteMonitoredSource) ? "Monitored Source" :
-                    (IsMuxed) ? "Muxing Action" : "Standard Actions";
+                ProcessingActions =   (IsMuxed) ? "Muxing Action" : "Standard Actions";
 
-                SRC = SourceDirectory.Split("\\").ToList().LastOrDefault();
-                DEST = Path.GetFileNameWithoutExtension(Filename);
+                //SRC = SourceDirectory.Split("\\").ToList().LastOrDefault();
+                ///DEST = Path.GetFileNameWithoutExtension(Filename);
             }
             catch (Exception ex)
             {
