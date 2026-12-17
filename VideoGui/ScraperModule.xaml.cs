@@ -2479,6 +2479,8 @@ namespace VideoGui
                                 if (directshortsScheduler is not null)
                                 {
                                     var HandlerOk = directshortsScheduler.ScheduleVideo(Id, TitleStr, DescStr, false);
+                                    // pass in event handler for when schedule has is past current window
+                                    
                                     DoNextNode = HandlerOk == FinishType.Scheduled;
                                     if (HandlerOk == FinishType.Error)
                                     {
@@ -2596,10 +2598,11 @@ namespace VideoGui
 
 
 
-                                        if (lstCnt == 0 && scrapeDataList.Count == MaxNodes)
+                                        if (scrapeDataList.Count == MaxNodes && MaxNodes > 0)
                                         {
+
                                             AutoClosedReboot = true;
-                                            var _DoAutoCancel = new AutoCancel(DoAutoCancelCloseScraper, $"Scraped {files} Files", 5, "Scraper Finished");
+                                            var _DoAutoCancel = new AutoCancel(DoAutoCancelCloseScraper, $"Scraped {files} Files", 25, "Scraper Finished");
                                             _DoAutoCancel.ShowActivated = true;
                                             _DoAutoCancel.Show();
 
@@ -2723,10 +2726,10 @@ namespace VideoGui
 
                                 if (lstCnt2 == 0 && scrapeDataList.Count == MaxNodes)
                                 {
-                                    AutoClosedReboot = true;
+                                    /*AutoClosedReboot = true;
                                     var _DoAutoCancel = new AutoCancel(DoAutoCancelCloseScraper, $"Scraped {files} Files", 5, "Scraper Finished");
                                     _DoAutoCancel.ShowActivated = true;
-                                    _DoAutoCancel.Show();
+                                    _DoAutoCancel.Show();*/
                                 }
                                 else if (scrapeDataList.Count == MaxNodes)
                                 {
@@ -2741,7 +2744,7 @@ namespace VideoGui
                                         TimedOutClose = true;
                                         Close();
                                     };
-                                    CloseScrape.Start();
+                                    //CloseScrape.Start();
                                 }
                             }
                         }
@@ -4367,11 +4370,11 @@ namespace VideoGui
         {
             try
             {
-                cancelds();
-                canceltoken.Cancel();
-                var _DoAutoCancel = new AutoCancel(DoAutoCancelClose, "", 5, "Scheduling Finished");
+               // cancelds();
+                //canceltoken.Cancel();
+                /*var _DoAutoCancel = new AutoCancel(DoAutoCancelClose, "", 5, "Scheduling Finished");
                 _DoAutoCancel.ShowActivated = true;
-                _DoAutoCancel.Show();
+                _DoAutoCancel.Show();*/
             }
             catch (Exception ex)
             {
@@ -4536,8 +4539,6 @@ namespace VideoGui
                 System.Windows.Forms.Application.DoEvents();
                 Dispatcher.Invoke(() =>
                 {
-
-
                     Thread.Sleep(200);
                     bool fnd = false;
                     LastSchedule = dateTime;
@@ -4571,7 +4572,7 @@ namespace VideoGui
                     else
                     {
                         HasCompleted = true;
-                        DateTime nextsch = nextSchedule.Date.AddDays(1);
+                        DateTime nextsch = nextSchedule.Date.AddDays(0);
 
                         var stdef = LoadTime("ScheduleTimeStart_Default");
                         if (stdef.HasValue)
@@ -5617,10 +5618,10 @@ namespace VideoGui
                         {
                             if (scrapeDataList.Count() == 1 || scrapeDataList.Where(s => !s.HasSaved).Count() == 0)
                             {
-                                AutoClosedReboot = true;
+                                /*AutoClosedReboot = true;
                                 var _DoAutoCancel = new AutoCancel(DoAutoCancelCloseScraper, $"Scraped aLL Files", 5, "Scraper Finished");
                                 _DoAutoCancel.ShowActivated = true;
-                                _DoAutoCancel.Show();
+                                _DoAutoCancel.Show();*/
                             }
                         }
                         else
@@ -5807,10 +5808,10 @@ namespace VideoGui
 
                 if (recsNoFile == 0 && AllowClose)
                 {
-                    AutoClosedReboot = true;
+                    /*AutoClosedReboot = true;
                     var _DoAutoCancel = new AutoCancel(DoAutoCancelCloseScraper, $"Scraped {files} Files", 5, "Scraper Finished");
                     _DoAutoCancel.ShowActivated = true;
-                    _DoAutoCancel.Show();
+                    _DoAutoCancel.Show();*/
                 }
 
 
@@ -5822,11 +5823,11 @@ namespace VideoGui
                 }
                 if (IntId == LastIdNode && inserted >= MaxCnts && AllowClose)
                 {
-                    Hide();
+                   /*Hide();
                     var _DoAutoCancel = new AutoCancel(DoAutoCancelClose, "", 5, "Scaping Finished");
                     _DoAutoCancel.ShowActivated = true;
                     _DoAutoCancel.Show();
-                    return true;
+                    return true;*/
                 }
                 files++;
                 Dispatcher.Invoke(() =>
